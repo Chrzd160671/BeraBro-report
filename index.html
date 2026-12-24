@@ -281,59 +281,7 @@
                         </div>
                         <h3 class="text-lg font-bold text-slate-900 mb-2">陪伴模式(PET)</h3>
                         <p class="text-sm text-slate-600 leading-relaxed">
-                            設計偵測眼球的功能，當使用者抬頭時，機器人會以                    <!-- 組員 2 -->
-                    <div class="h-full bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md hover:border-indigo-200 transition flex items-start gap-4">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-2xl font-bold shrink-0 shadow-md">
-                            <i class="fa-solid fa-user-graduate"></i>
-                        </div>
-                        <div class="space-y-1.5 flex-1 min-w-0">
-                            <div class="flex items-center justify-between flex-wrap gap-2">
-                                <h3 class="text-lg font-bold text-slate-900">姚奇呈</h3>
-                                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 whitespace-nowrap">組員</span>
-                            </div>
-                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-id-card text-slate-400 w-5 text-center shrink-0"></i><span>01353111</span></p>
-                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-building-columns text-slate-400 w-5 text-center shrink-0"></i><span>電機工程學系</span></p>
-                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-chalkboard-user text-slate-400 w-5 text-center shrink-0"></i><span>三年B班</span></p>
-                        </div>
-                    </div>
-
-                    <!-- 組員 3 -->
-                    <div class="h-full bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md hover:border-indigo-200 transition flex items-start gap-4">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-2xl font-bold shrink-0 shadow-md">
-                            <i class="fa-solid fa-user-graduate"></i>
-                        </div>
-                        <div class="space-y-1.5 flex-1 min-w-0">
-                            <div class="flex items-center justify-between flex-wrap gap-2">
-                                <h3 class="text-lg font-bold text-slate-900">徐宏均</h3>
-                                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 whitespace-nowrap">組員</span>
-                            </div>
-                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-id-card text-slate-400 w-5 text-center shrink-0"></i><span>01353141</span></p>
-                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-building-columns text-slate-400 w-5 text-center shrink-0"></i><span>電機工程學系</span></p>
-                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-chalkboard-user text-slate-400 w-5 text-center shrink-0"></i><span>三年B班</span></p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-
-            <!-- ==========================================
-                 章節 3：系統功能說明
-                 ========================================== -->
-            <section id="sec-3" class="scroll-mt-24">
-                <div class="flex items-center gap-3 mb-6">
-                    <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-mono font-bold text-sm">03</span>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">系統功能說明</h2>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                    <!-- 功能卡片 1 -->
-                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:-translate-y-1 hover:shadow-md transition duration-200">
-                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl mb-4">
-                            <i class="fa-solid fa-video"></i>
-                        </div>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">陪伴模式(PET)</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">
-                            設計偵測眼球功能，當使用者抬頭時，機器人會以眨眼睛及舞蹈與使用者互動。
+                            設計眼球偵測功能，當使用者抬頭望向機器人，機器人以眨眼睛及舞蹈回應使用者。
                         </p>
                     </div>
 
@@ -344,7 +292,7 @@
                         </div>
                         <h3 class="text-lg font-bold text-slate-900 mb-2">專注模式(FOCUS)</h3>
                         <p class="text-sm text-slate-600 leading-relaxed">
-                            使用者可設定專注維持時間，期間不能望向機器人。成功時會獲得經驗及螢幕顯示特殊成功動畫，失敗則無法獲得經驗及顯示失敗動畫。
+                            使用者自行設定專注維持時間，若時間內皆無抬頭分心即可獲得經驗值及特殊成功動畫，反之則無法獲經驗值即顯示失敗動畫。
                         </p>
                     </div>
 
@@ -353,13 +301,14 @@
                         <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl mb-4">
                             <i class="fa-solid fa-microchip"></i>
                         </div>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">警戒模式</h3>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">警戒模式(Guard)</h3>
                         <p class="text-sm text-slate-600 leading-relaxed">
-                            設計人臉偵測功能，並用螢幕上眼睛顏色表示。未偵測到人臉時為黃色，反之則為紅色。                        
+                            設計人臉偵測功能並以機器人眼睛顏色顯示，若無人臉經過為黃色，反之則變為紅色。
                         </p>
                     </div>
 
-                   
+                    
+                </div>
             </section>
 
             <!-- ==========================================
