@@ -202,62 +202,67 @@
             <!-- ==========================================
                  章節 2：實作人員
                  ========================================== -->
+                        <!-- ==========================================
+                 章節 2：實作人員
+                 ========================================== -->
             <section id="sec-2" class="scroll-mt-24">
                 <div class="flex items-center gap-3 mb-6">
                     <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-mono font-bold text-sm">02</span>
                     <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">實作人員</h2>
                 </div>
 
-                <!-- 提示：若為單人專題可刪除第二張卡片 -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 三欄等寬卡片排列（寬螢幕並排，窄螢幕自動變單欄且維持同寬高） -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <!-- 組員 1 -->
-                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md hover:border-indigo-200 transition flex items-start gap-5">
+                    <div class="h-full bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md hover:border-indigo-200 transition flex items-start gap-4">
                         <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-2xl font-bold shrink-0 shadow-md">
                             <i class="fa-solid fa-user-graduate"></i>
                         </div>
-                        <div class="space-y-1.5 flex-1">
+                        <div class="space-y-1.5 flex-1 min-w-0">
                             <div class="flex items-center justify-between flex-wrap gap-2">
                                 <h3 class="text-lg font-bold text-slate-900">何宗育</h3>
-                                <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-100">組長</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-100 whitespace-nowrap">組長</span>
                             </div>
-                            <p class="text-sm text-slate-600"><i class="fa-solid fa-id-card text-slate-400 w-5"></i> 01353102</p>
-                            <p class="text-sm text-slate-600"><i class="fa-solid fa-building-columns text-slate-400 w-5"></i> 電機工程學系</p>
-                            <p class="text-sm text-slate-600"><i class="fa-solid fa-chalkboard-user text-slate-400 w-5"></i>3年B班</p>
+                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-id-card text-slate-400 w-5 text-center shrink-0"></i><span>01353102</span></p>
+                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-building-columns text-slate-400 w-5 text-center shrink-0"></i><span>電機工程學系</span></p>
+                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-chalkboard-user text-slate-400 w-5 text-center shrink-0"></i><span>三年B班</span></p>
                         </div>
                     </div>
 
-                    <!-- 組員 3 (範例，單人作業可自行移除) -->
-                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md hover:border-indigo-200 transition flex items-start gap-5">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-900 text-white flex items-center justify-center text-2xl font-bold shrink-0 shadow-md">
-                            <i class="fa-solid fa-user-gear"></i>
+                    <!-- 組員 2 -->
+                    <div class="h-full bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md hover:border-indigo-200 transition flex items-start gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-2xl font-bold shrink-0 shadow-md">
+                            <i class="fa-solid fa-user-graduate"></i>
                         </div>
-                        <div class="space-y-1.5 flex-1">
+                        <div class="space-y-1.5 flex-1 min-w-0">
                             <div class="flex items-center justify-between flex-wrap gap-2">
                                 <h3 class="text-lg font-bold text-slate-900">姚奇呈</h3>
-                                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">組員</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 whitespace-nowrap">組員</span>
                             </div>
-                            <p class="text-sm text-slate-600"><i class="fa-solid fa-id-card text-slate-400 w-5"></i>01353111</p>
-                            <p class="text-sm text-slate-600"><i class="fa-solid fa-building-columns text-slate-400 w-5"></i> 電機工程學系</p>
-                            <p class="text-sm text-slate-600"><i class="fa-solid fa-chalkboard-user text-slate-400 w-5"></i>三年B班</p>
-                        </div>
-
-                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md hover:border-indigo-200 transition flex items-start gap-5">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-900 text-white flex items-center justify-center text-2xl font-bold shrink-0 shadow-md">
-                            <i class="fa-solid fa-user-gear"></i>
-                        </div>
-                        <div class="space-y-1.5 flex-1">
-                            <div class="flex items-center justify-between flex-wrap gap-2">
-                                <h3 class="text-lg font-bold text-slate-900">徐宏均</h3>
-                                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">組員</span>
-                            </div>
-                            <p class="text-sm text-slate-600"><i class="fa-solid fa-id-card text-slate-400 w-5"></i>01353141</p>
-                            <p class="text-sm text-slate-600"><i class="fa-solid fa-building-columns text-slate-400 w-5"></i> 電機工程學系</p>
-                            <p class="text-sm text-slate-600"><i class="fa-solid fa-chalkboard-user text-slate-400 w-5"></i> 三年B班</p>
+                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-id-card text-slate-400 w-5 text-center shrink-0"></i><span>01353111</span></p>
+                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-building-columns text-slate-400 w-5 text-center shrink-0"></i><span>電機工程學系</span></p>
+                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-chalkboard-user text-slate-400 w-5 text-center shrink-0"></i><span>三年B班</span></p>
                         </div>
                     </div>
+
+                    <!-- 組員 3 -->
+                    <div class="h-full bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md hover:border-indigo-200 transition flex items-start gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-2xl font-bold shrink-0 shadow-md">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                        <div class="space-y-1.5 flex-1 min-w-0">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <h3 class="text-lg font-bold text-slate-900">徐宏均</h3>
+                                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 whitespace-nowrap">組員</span>
+                            </div>
+                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-id-card text-slate-400 w-5 text-center shrink-0"></i><span>01353141</span></p>
+                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-building-columns text-slate-400 w-5 text-center shrink-0"></i><span>電機工程學系</span></p>
+                            <p class="text-sm text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-chalkboard-user text-slate-400 w-5 text-center shrink-0"></i><span>三年B班</span></p>
+                        </div>
                     </div>
                 </div>
             </section>
+
 
             <!-- ==========================================
                  章節 3：系統功能說明
