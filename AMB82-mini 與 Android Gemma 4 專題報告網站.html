@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>基於 AMB82-mini 與 Android Gemma 4 之智慧視覺互動系統｜專題報告</title>
+    <!-- 引入 Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Inter + Noto Sans TC) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 引入 Font Awesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* 導覽列高亮樣式 */
+        .nav-link.active {
+            background-color: rgba(99, 102, 241, 0.2);
+            color: #ffffff;
+            border-left: 4px solid #818cf8;
+        }
+        .nav-link {
+            border-left: 4px solid transparent;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- 行動版頂部導覽列 -->
+    <header class="lg:hidden fixed top-0 inset-x-0 z-50 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 px-4 py-3 flex items-center justify-between shadow-md">
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-sm shadow">
+                <i class="fa-solid fa-microchip"></i>
+            </div>
+            <span class="font-bold tracking-wide text-sm sm:text-base truncate">AMB82-mini × Gemma 4</span>
+        </div>
+        <button id="mobile-menu-btn" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none transition" aria-label="開啟選單">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+    </header>
+
+    <!-- 行動版遮罩 -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"></div>
+
+    <!-- 左側固定導覽欄 (Desktop 固定顯示，Mobile 可滑出) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-slate-900 text-slate-300 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col shadow-2xl">
+        <!-- 專題標誌區 -->
+        <div class="p-6 border-b border-slate-800">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                        <i class="fa-solid fa-eye text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-white font-bold text-base leading-tight">Edge AI 專題報告</h2>
+                        <p class="text-xs text-indigo-300 mt-0.5">AMB82-mini × Gemma 4</p>
+                    </div>
+                </div>
+                <button id="close-sidebar-btn" class="lg:hidden p-1.5 text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 9 大章節導覽連結 -->
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1" id="sidebar-nav">
+            <p class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">報告章節目錄</p>
+            <a href="#sec-1" class="nav-link active flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+                <span class="text-xs font-mono text-indigo-400">01</span> 實作題目與簡介
+            </a>
+            <a href="#sec-2" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+                <span class="text-xs font-mono text-indigo-400">02</span> 實作人員
+            </a>
+            <a href="#sec-3" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+                <span class="text-xs font-mono text-indigo-400">03</span> 系統功能說明
+            </a>
+            <a href="#sec-4" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+                <span class="text-xs font-mono text-indigo-400">04</span> 系統方塊圖與運作
+            </a>
+            <a href="#sec-5" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+                <span class="text-xs font-mono text-indigo-400">05</span> 軟體流程圖與設計
+            </a>
+            <a href="#sec-6" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+                <span class="text-xs font-mono text-indigo-400">06</span> 軟硬體整合與除錯
+            </a>
+            <a href="#sec-7" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+                <span class="text-xs font-mono text-indigo-400">07</span> 系統驗證流程
+            </a>
+            <a href="#sec-8" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+                <span class="text-xs font-mono text-indigo-400">08</span> 成果展示（影片／圖片）
+            </a>
+            <a href="#sec-9" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition">
+                <span class="text-xs font-mono text-indigo-400">09</span> 個人心得報告
+            </a>
+        </nav>
+
+        <!-- 側邊欄底部資訊 -->
+        <div class="p-4 border-t border-slate-800 text-xs text-slate-500">
+            <div class="flex items-center gap-2 text-emerald-400 mb-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>加分項目：AMB82-mini + Gemma 4</span>
+            </div>
+            <p>嵌入式系統與邊緣運算實作</p>
+        </div>
+    </aside>
+
+    <!-- 主內容區 -->
+    <main class="lg:pl-72 pt-16 lg:pt-0 min-h-screen">
+        <div class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-16">
+
+            <!-- ==========================================
+                 章節 1：實作題目 (Hero 區塊)
+                 ========================================== -->
+            <section id="sec-1" class="scroll-mt-24">
+                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-900 text-white p-8 sm:p-12 shadow-xl border border-indigo-800/40">
+                    <!-- 裝飾性背景光暈 -->
+                    <div class="absolute -top-24 -right-24 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-blue-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <div class="relative z-10">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold tracking-wide mb-6">
+                            <i class="fa-solid fa-star text-amber-400"></i>
+                            <span>01. 實作題目｜加分應用專題</span>
+                        </div>
+
+                        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight mb-4">
+                            使用 AMB82-mini 串接安卓 Gemma 4 模型之智慧視覺互動系統
+                        </h1>
+
+                        <p class="text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed mb-8">
+                            本專題結合瑞昱 <strong class="text-white">AMB82-mini</strong> 低功耗物聯網開發板之即時影像擷取能力，透過區域網路低延遲串流至 <strong class="text-white">Android 行動裝置</strong>，並於地端運行 Google 最新 <strong class="text-white">Gemma 4</strong> 多模態大型語言模型（Multimodal LLM），打造完全離線、高隱私且具備即時視覺問答與語音回饋功能的邊緣 AI 智慧助理。
+                        </p>
+
+                        <!-- 技術標籤 -->
+                        <div class="flex flex-wrap gap-2.5 mb-8">
+                            <span class="px-3 py-1.5 rounded-lg bg-white/10 backdrop-blur-sm border border-white/10 text-xs sm:text-sm font-medium text-indigo-100">
+                                <i class="fa-solid fa-microchip mr-1.5 text-indigo-300"></i>AMB82-mini (RTL8735B)
+                            </span>
+                            <span class="px-3 py-1.5 rounded-lg bg-white/10 backdrop-blur-sm border border-white/10 text-xs sm:text-sm font-medium text-emerald-100">
+                                <i class="fa-brands fa-android mr-1.5 text-emerald-300"></i>Android App (Kotlin)
+                            </span>
+                            <span class="px-3 py-1.5 rounded-lg bg-white/10 backdrop-blur-sm border border-white/10 text-xs sm:text-sm font-medium text-blue-100">
+                                <i class="fa-solid fa-brain mr-1.5 text-blue-300"></i>Gemma 4 On-Device
+                            </span>
+                            <span class="px-3 py-1.5 rounded-lg bg-white/10 backdrop-blur-sm border border-white/10 text-xs sm:text-sm font-medium text-amber-100">
+                                <i class="fa-solid fa-wifi mr-1.5 text-amber-300"></i>RTSP / HTTP 串流
+                            </span>
+                            <span class="px-3 py-1.5 rounded-lg bg-white/10 backdrop-blur-sm border border-white/10 text-xs sm:text-sm font-medium text-purple-100">
+                                <i class="fa-solid fa-shield-halved mr-1.5 text-purple-300"></i>Edge AI 離線隱私
+                            </span>
+                        </div>
+
+                        <!-- 快速跳轉按鈕 -->
+                        <div class="flex flex-wrap gap-3">
+                            <a href="#sec-8" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-sm shadow-lg shadow-indigo-500/30 transition">
+                                <i class="fa-solid fa-circle-play"></i> 前往成果展示影片
+                            </a>
+                            <a href="#sec-4" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/15 transition">
+                                <i class="fa-solid fa-diagram-project"></i> 查看系統架構
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 章節 2：實作人員
+                 ========================================== -->
+            <section id="sec-2" class="scroll-mt-24">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-mono font-bold text-sm">02</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">實作人員</h2>
+                </div>
+
+                <!-- 提示：若為單人專題可刪除第二張卡片 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- 組員 1 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md hover:border-indigo-200 transition flex items-start gap-5">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-2xl font-bold shrink-0 shadow-md">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                        <div class="space-y-1.5 flex-1">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <h3 class="text-lg font-bold text-slate-900">請填寫姓名（例：王小明）</h3>
+                                <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-100">組長 / 系統整合</span>
+                            </div>
+                            <p class="text-sm text-slate-600"><i class="fa-solid fa-id-card text-slate-400 w-5"></i> 學號：<span class="font-mono font-semibold text-slate-800">B11000001</span></p>
+                            <p class="text-sm text-slate-600"><i class="fa-solid fa-building-columns text-slate-400 w-5"></i> 系級：資訊工程學系 三年級</p>
+                            <p class="text-sm text-slate-600"><i class="fa-solid fa-chalkboard-user text-slate-400 w-5"></i> 指導教授：請填寫指導教授姓名</p>
+                        </div>
+                    </div>
+
+                    <!-- 組員 2 (範例，單人作業可自行移除) -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md hover:border-indigo-200 transition flex items-start gap-5">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-900 text-white flex items-center justify-center text-2xl font-bold shrink-0 shadow-md">
+                            <i class="fa-solid fa-user-gear"></i>
+                        </div>
+                        <div class="space-y-1.5 flex-1">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <h3 class="text-lg font-bold text-slate-900">選填組員（單人可刪除）</h3>
+                                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">韌體與測試</span>
+                            </div>
+                            <p class="text-sm text-slate-600"><i class="fa-solid fa-id-card text-slate-400 w-5"></i> 學號：<span class="font-mono font-semibold text-slate-800">B11000002</span></p>
+                            <p class="text-sm text-slate-600"><i class="fa-solid fa-building-columns text-slate-400 w-5"></i> 系級：資訊工程學系 三年級</p>
+                            <p class="text-sm text-slate-600"><i class="fa-solid fa-chalkboard-user text-slate-400 w-5"></i> 負責項目：AMB82-mini 串流與驗證</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 章節 3：系統功能說明
+                 ========================================== -->
+            <section id="sec-3" class="scroll-mt-24">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-mono font-bold text-sm">03</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">系統功能說明</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- 功能卡片 1 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:-translate-y-1 hover:shadow-md transition duration-200">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-video"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">即時影像擷取與串流</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            利用 AMB82-mini 內建高效能 ISP 與攝影機感測器，穩定擷取 720p/1080p 影像並透過硬體編碼輸出 HTTP MJPEG / RTSP 即時串流。
+                        </p>
+                    </div>
+
+                    <!-- 功能卡片 2 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:-translate-y-1 hover:shadow-md transition duration-200">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-network-wired"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">低延遲區域網路傳輸</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            透過 Wi-Fi 雙頻區域網路直接點對點連線，免除雲端伺服器中轉延遲，並內建斷線自動重連機制以確保連線穩定性。
+                        </p>
+                    </div>
+
+                    <!-- 功能卡片 3 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:-translate-y-1 hover:shadow-md transition duration-200">
+                        <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Android 本地端 Gemma 4 推論</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            於 Android 手機端透過 MediaPipe / LiteRT 載入量化後的 Gemma 4 多模態模型，直接對擷取之畫面進行語意理解與物件分析。
+                        </p>
+                    </div>
+
+                    <!-- 功能卡片 4 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:-translate-y-1 hover:shadow-md transition duration-200">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">即時視覺問答與語音播報</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            使用者可輸入自訂提問（如「桌上有哪些物品？」、「前方是否有障礙物？」），系統即時生成繁體中文回應並透過 Android TTS 語音播報。
+                        </p>
+                    </div>
+
+                    <!-- 功能卡片 5 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:-translate-y-1 hover:shadow-md transition duration-200">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-lock"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">離線運算與隱私保護</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            所有影像與推論過程皆在區域網路與手機本地端完成，完全不需上傳至外部雲端 API，有效保護居家與個人影像隱私，且無 API 費用。
+                        </p>
+                    </div>
+
+                    <!-- 功能卡片 6 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:-translate-y-1 hover:shadow-md transition duration-200">
+                        <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-gauge-high"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">系統狀態與效能監控</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            App 介面即時顯示串流 FPS、Wi-Fi 連線狀態、Gemma 4 推論耗時（Latency）與記憶體使用量，方便除錯與效能評估。
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 章節 4：系統方塊圖 及 系統運作說明
+                 ========================================== -->
+            <section id="sec-4" class="scroll-mt-24">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-mono font-bold text-sm">04</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">系統方塊圖 及 系統運作說明</h2>
+                </div>
+
+                <!-- SVG 系統方塊圖卡片 -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 mb-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-sitemap text-indigo-600"></i> 系統架構方塊圖
+                    </h3>
+                    <div class="w-full overflow-x-auto pb-2">
+                        <svg viewBox="0 0 920 280" class="w-full min-w-[680px] h-auto" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6366f1" />
+                                </marker>
+                                <linearGradient id="grad-hw" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#eff6ff;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#dbeafe;stop-opacity:1" />
+                                </linearGradient>
+                                <linearGradient id="grad-net" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#eef2ff;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#e0e7ff;stop-opacity:1" />
+                                </linearGradient>
+                                <linearGradient id="grad-ai" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#f5f3ff;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#ede9fe;stop-opacity:1" />
+                                </linearGradient>
+                                <linearGradient id="grad-out" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#ecfdf5;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#d1fae5;stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- 層級 1：硬體擷取層 -->
+                            <rect x="15" y="30" width="195" height="220" rx="16" fill="url(#grad-hw)" stroke="#3b82f6" stroke-width="2" />
+                            <rect x="15" y="30" width="195" height="36" rx="16" fill="#2563eb" />
+                            <rect x="15" y="50" width="195" height="16" fill="#2563eb" />
+                            <text x="112" y="53" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">1. 硬體擷取層</text>
+                            <rect x="30" y="82" width="165" height="44" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+                            <text x="112" y="102" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="bold">AMB82-mini 開發板</text>
+                            <text x="112" y="118" text-anchor="middle" fill="#475569" font-size="11">RTL8735B SoC</text>
+                            <rect x="30" y="138" width="165" height="42" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+                            <text x="112" y="157" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="bold">CMOS 攝影機模組</text>
+                            <text x="112" y="172" text-anchor="middle" fill="#475569" font-size="11">720p / JPEG 硬體編碼</text>
+                            <rect x="30" y="192" width="165" height="40" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+                            <text x="112" y="216" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="bold">雙頻 Wi-Fi 模組</text>
+
+                            <!-- 箭頭 1 -> 2 -->
+                            <line x1="210" y1="140" x2="248" y2="140" stroke="#6366f1" stroke-width="2.5" marker-end="url(#arrow)" />
+
+                            <!-- 層級 2：通訊傳輸層 -->
+                            <rect x="255" y="30" width="175" height="220" rx="16" fill="url(#grad-net)" stroke="#6366f1" stroke-width="2" />
+                            <rect x="255" y="30" width="175" height="36" rx="16" fill="#4f46e5" />
+                            <rect x="255" y="50" width="175" height="16" fill="#4f46e5" />
+                            <text x="342" y="53" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">2. 通訊傳輸層</text>
+                            <rect x="270" y="88" width="145" height="58" rx="8" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5" />
+                            <text x="342" y="112" text-anchor="middle" fill="#312e81" font-size="13" font-weight="bold">區域網路 (LAN)</text>
+                            <text x="342" y="132" text-anchor="middle" fill="#475569" font-size="11">Wi-Fi 2.4GHz / 5GHz</text>
+                            <rect x="270" y="162" width="145" height="62" rx="8" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5" />
+                            <text x="342" y="185" text-anchor="middle" fill="#312e81" font-size="12" font-weight="bold">串流與控制協定</text>
+                            <text x="342" y="203" text-anchor="middle" fill="#475569" font-size="11">RTSP / HTTP MJPEG</text>
+                            <text x="342" y="217" text-anchor="middle" fill="#475569" font-size="10">WebSocket 指令同步</text>
+
+                            <!-- 箭頭 2 -> 3 -->
+                            <line x1="430" y1="140" x2="468" y2="140" stroke="#6366f1" stroke-width="2.5" marker-end="url(#arrow)" />
+
+                            <!-- 層級 3：應用與推論層 -->
+                            <rect x="475" y="30" width="215" height="220" rx="16" fill="url(#grad-ai)" stroke="#8b5cf6" stroke-width="2" />
+                            <rect x="475" y="30" width="215" height="36" rx="16" fill="#7c3aed" />
+                            <rect x="475" y="50" width="215" height="16" fill="#7c3aed" />
+                            <text x="582" y="53" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">3. 應用與邊緣推論層</text>
+                            <rect x="490" y="82" width="185" height="44" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5" />
+                            <text x="582" y="102" text-anchor="middle" fill="#4c1d95" font-size="13" font-weight="bold">Android 手機 App</text>
+                            <text x="582" y="118" text-anchor="middle" fill="#475569" font-size="11">影像解碼與關鍵幀擷取</text>
+                            <rect x="490" y="138" width="185" height="48" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5" />
+                            <text x="582" y="159" text-anchor="middle" fill="#4c1d95" font-size="13" font-weight="bold">Gemma 4 多模態模型</text>
+                            <text x="582" y="176" text-anchor="middle" fill="#475569" font-size="11">MediaPipe / GPU 加速推論</text>
+                            <rect x="490" y="198" width="185" height="36" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5" />
+                            <text x="582" y="220" text-anchor="middle" fill="#4c1d95" font-size="12" font-weight="bold">Prompt 提示詞管理引擎</text>
+
+                            <!-- 箭頭 3 -> 4 -->
+                            <line x1="690" y1="140" x2="728" y2="140" stroke="#6366f1" stroke-width="2.5" marker-end="url(#arrow)" />
+
+                            <!-- 層級 4：輸出互動層 -->
+                            <rect x="735" y="30" width="170" height="220" rx="16" fill="url(#grad-out)" stroke="#10b981" stroke-width="2" />
+                            <rect x="735" y="30" width="170" height="36" rx="16" fill="#059669" />
+                            <rect x="735" y="50" width="170" height="16" fill="#059669" />
+                            <text x="820" y="53" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">4. 輸出互動層</text>
+                            <rect x="750" y="85" width="140" height="44" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5" />
+                            <text x="820" y="105" text-anchor="middle" fill="#065f46" font-size="12" font-weight="bold">即時串流預覽介面</text>
+                            <text x="820" y="121" text-anchor="middle" fill="#475569" font-size="10">顯示影像與系統狀態</text>
+                            <rect x="750" y="140" width="140" height="44" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5" />
+                            <text x="820" y="160" text-anchor="middle" fill="#065f46" font-size="12" font-weight="bold">AI 視覺問答文字</text>
+                            <text x="820" y="176" text-anchor="middle" fill="#475569" font-size="10">繁體中文即時輸出</text>
+                            <rect x="750" y="195" width="140" height="38" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5" />
+                            <text x="820" y="218" text-anchor="middle" fill="#065f46" font-size="12" font-weight="bold">TTS 語音播報回饋</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 系統運作說明 -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2">
+                        <i class="fa-solid fa-gears text-indigo-600"></i> 系統運作流程說明
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="flex gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0">1</div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm mb-1">影像擷取與編碼</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">AMB82-mini 開機後自動連接指定 Wi-Fi，啟動板載攝影機並將即時畫面壓縮為 MJPEG / H.264 串流封包。</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0">2</div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm mb-1">區域網路串流接收</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Android 裝置輸入 AMB82-mini 的區網 IP 位址，透過 HTTP/RTSP 客戶端即時接收並渲染於手機螢幕。</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0">3</div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm mb-1">關鍵幀擷取與多模態推論</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">當使用者點擊「辨識」或觸發語音提問時，App 擷取當前畫面（Bitmap）並縮放至模型輸入尺寸，連同 Prompt 送入本地端 Gemma 4 模型運算。</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0">4</div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm mb-1">結果呈現與語音回饋</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Gemma 4 以串流文字（Streaming Token）方式輸出分析結果至對話介面，同時呼叫 Android Text-to-Speech (TTS) 引擎朗讀重點內容。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 章節 5：軟體流程圖 及 軟體設計流程
+                 ========================================== -->
+            <section id="sec-5" class="scroll-mt-24">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-mono font-bold text-sm">05</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">軟體流程圖 及 軟體設計流程</h2>
+                </div>
+
+                <!-- 雙泳道 SVG 軟體流程圖 -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 mb-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-code-branch text-indigo-600"></i> 雙端軟體運作流程圖
+                    </h3>
+                    <div class="w-full overflow-x-auto pb-2">
+                        <svg viewBox="0 0 920 350" class="w-full min-w-[680px] h-auto" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                                </marker>
+                                <marker id="flow-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+                                </marker>
+                            </defs>
+
+                            <!-- 上泳道背景：AMB82-mini 韌體端 -->
+                            <rect x="10" y="15" width="900" height="145" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                            <rect x="10" y="15" width="140" height="30" rx="8" fill="#1e40af" />
+                            <text x="80" y="35" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">AMB82-mini 韌體端</text>
+
+                            <!-- 節點 A1 -->
+                            <rect x="35" y="68" width="120" height="54" rx="27" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+                            <text x="95" y="92" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="bold">系統開機</text>
+                            <text x="95" y="108" text-anchor="middle" fill="#1e40af" font-size="10">初始化 Camera/GPIO</text>
+
+                            <line x1="155" y1="95" x2="195" y2="95" stroke="#475569" stroke-width="2" marker-end="url(#flow-arrow)" />
+
+                            <!-- 節點 A2 -->
+                            <rect x="202" y="68" width="135" height="54" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="2" />
+                            <text x="269" y="92" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="bold">連接 Wi-Fi 網路</text>
+                            <text x="269" y="108" text-anchor="middle" fill="#64748b" font-size="10">取得區網 IP 位址</text>
+
+                            <line x1="337" y1="95" x2="377" y2="95" stroke="#475569" stroke-width="2" marker-end="url(#flow-arrow)" />
+
+                            <!-- 節點 A3 -->
+                            <rect x="384" y="68" width="150" height="54" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="2" />
+                            <text x="459" y="92" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="bold">啟動串流伺服器</text>
+                            <text x="459" y="108" text-anchor="middle" fill="#64748b" font-size="10">HTTP / RTSP Server</text>
+
+                            <line x1="534" y1="95" x2="574" y2="95" stroke="#475569" stroke-width="2" marker-end="url(#flow-arrow)" />
+
+                            <!-- 節點 A4 -->
+                            <rect x="581" y="68" width="145" height="54" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+                            <text x="653" y="92" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="bold">持續傳送影像幀</text>
+                            <text x="653" y="108" text-anchor="middle" fill="#475569" font-size="10">JPEG / H.264 封包</text>
+
+                            <line x1="726" y1="95" x2="766" y2="95" stroke="#475569" stroke-width="2" marker-end="url(#flow-arrow)" />
+
+                            <!-- 節點 A5 -->
+                            <rect x="773" y="68" width="115" height="54" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+                            <text x="830" y="92" text-anchor="middle" fill="#92400e" font-size="12" font-weight="bold">看門狗監控</text>
+                            <text x="830" y="108" text-anchor="middle" fill="#b45309" font-size="10">斷線自動重連</text>
+
+                            <!-- 跨泳道資料流箭頭 -->
+                            <path d="M 653 122 L 653 175 L 459 175 L 459 225" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#flow-arrow-blue)" />
+                            <rect x="495" y="162" width="130" height="24" rx="12" fill="#4f46e5" />
+                            <text x="560" y="178" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">Wi-Fi 即時影像串流</text>
+
+                            <!-- 下泳道背景：Android App 端 -->
+                            <rect x="10" y="190" width="900" height="145" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                            <rect x="10" y="190" width="165" height="30" rx="8" fill="#5b21b6" />
+                            <text x="92" y="210" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">Android App + Gemma 4</text>
+
+                            <!-- 節點 B1 -->
+                            <rect x="35" y="242" width="135" height="54" rx="27" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" />
+                            <text x="102" y="266" text-anchor="middle" fill="#4c1d95" font-size="12" font-weight="bold">啟動 Android App</text>
+                            <text x="102" y="282" text-anchor="middle" fill="#6d28d9" font-size="10">載入 Gemma 4 權重</text>
+
+                            <line x1="170" y1="269" x2="210" y2="269" stroke="#475569" stroke-width="2" marker-end="url(#flow-arrow)" />
+
+                            <!-- 節點 B2 -->
+                            <rect x="217" y="242" width="140" height="54" rx="10" fill="#ffffff" stroke="#8b5cf6" stroke-width="2" />
+                            <text x="287" y="266" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="bold">連線開發板 IP</text>
+                            <text x="287" y="282" text-anchor="middle" fill="#64748b" font-size="10">建立串流接收執行緒</text>
+
+                            <line x1="357" y1="269" x2="397" y2="269" stroke="#475569" stroke-width="2" marker-end="url(#flow-arrow)" />
+
+                            <!-- 節點 B3 -->
+                            <rect x="404" y="242" width="145" height="54" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" />
+                            <text x="476" y="266" text-anchor="middle" fill="#4c1d95" font-size="12" font-weight="bold">解碼與擷取畫面</text>
+                            <text x="476" y="282" text-anchor="middle" fill="#64748b" font-size="10">Resize Bitmap + Prompt</text>
+
+                            <line x1="549" y1="269" x2="589" y2="269" stroke="#475569" stroke-width="2" marker-end="url(#flow-arrow)" />
+
+                            <!-- 節點 B4 -->
+                            <rect x="596" y="242" width="140" height="54" rx="10" fill="#ffffff" stroke="#8b5cf6" stroke-width="2" />
+                            <text x="666" y="266" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="bold">Gemma 4 本地推論</text>
+                            <text x="666" y="282" text-anchor="middle" fill="#64748b" font-size="10">GPU / NPU 加速運算</text>
+
+                            <line x1="736" y1="269" x2="770" y2="269" stroke="#475569" stroke-width="2" marker-end="url(#flow-arrow)" />
+
+                            <!-- 節點 B5 -->
+                            <rect x="777" y="242" width="115" height="54" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+                            <text x="834" y="266" text-anchor="middle" fill="#065f46" font-size="12" font-weight="bold">顯示與語音播報</text>
+                            <text x="834" y="282" text-anchor="middle" fill="#047857" font-size="10">更新 UI &amp; TTS</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 軟體設計流程說明 -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-indigo-600"></i> 軟體設計與開發階段
+                    </h3>
+                    <ol class="relative border-l-2 border-indigo-200 ml-3 space-y-6">
+                        <li class="pl-6">
+                            <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-indigo-50"></span>
+                            <h4 class="font-bold text-slate-900 text-base">階段一：AMB82-mini 韌體與串流開發</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">使用 Arduino IDE 搭配 Realtek AmebaPro2 SDK，撰寫 Wi-Fi 連線、攝影機參數配置（解析度 1280×720、FPS 15）與 HTTP MJPEG / RTSP 串流伺服器程式碼。</p>
+                        </li>
+                        <li class="pl-6">
+                            <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-indigo-50"></span>
+                            <h4 class="font-bold text-slate-900 text-base">階段二：Android 串流接收與介面建置</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">採用 Kotlin 與 Jetpack Compose 開發 Android App，建立非同步 Coroutines 任務解析來自 AMB82-mini 的影像串流，並實作一鍵截圖（Frame Capture）功能。</p>
+                        </li>
+                        <li class="pl-6">
+                            <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-indigo-50"></span>
+                            <h4 class="font-bold text-slate-900 text-base">階段三：Gemma 4 模型整合與量化部署</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">導入 MediaPipe LLM Inference API，將 INT4 量化後的 Gemma 4 多模態模型檔部署至手機內部儲存空間，設定 System Prompt 限制回應簡潔且使用繁體中文。</p>
+                        </li>
+                        <li class="pl-6">
+                            <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-indigo-50"></span>
+                            <h4 class="font-bold text-slate-900 text-base">階段四：雙端聯調與效能優化</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">針對影像緩衝區記憶體管理、推論執行緒與 UI 主執行緒分離進行調校，確保在執行 AI 推論時影像預覽畫面依然順暢不卡頓。</p>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 章節 6：軟硬體整合與除錯
+                 ========================================== -->
+            <section id="sec-6" class="scroll-mt-24">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-mono font-bold text-sm">06</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">軟硬體整合與除錯</h2>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- 除錯紀錄 1 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="px-2.5 py-1 rounded-md bg-rose-100 text-rose-700 text-xs font-bold">問題 #01</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">AMB82-mini 影像串流延遲高且偶發掉幀</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100">
+                                <p class="font-bold text-amber-900 mb-1"><i class="fa-solid fa-magnifying-glass mr-1.5"></i>原因分析</p>
+                                <p class="text-slate-700 leading-relaxed">預設 1080p 30fps 輸出導致單張 JPEG 封包過大，加上 2.4GHz Wi-Fi 頻段干擾，造成區域網路頻寬壅塞與 Android 端解碼緩衝區堆積。</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                                <p class="font-bold text-emerald-900 mb-1"><i class="fa-solid fa-wrench mr-1.5"></i>解決方案</p>
+                                <p class="text-slate-700 leading-relaxed">將 AMB82-mini 串流解析度調整為 720p (1280×720)、幀率設為 15fps 並適度調整 JPEG 壓縮品質；Android 端改採「只保留最新幀（Drop Old Frames）」策略，延遲成功降至 300ms 以內。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 除錯紀錄 2 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="px-2.5 py-1 rounded-md bg-rose-100 text-rose-700 text-xs font-bold">問題 #02</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">Android 載入 Gemma 4 模型時發生記憶體不足 (OOM) 閃退</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100">
+                                <p class="font-bold text-amber-900 mb-1"><i class="fa-solid fa-magnifying-glass mr-1.5"></i>原因分析</p>
+                                <p class="text-slate-700 leading-relaxed">未量化的模型權重佔用過多 RAM，且每次送入推論的 Bitmap 影像未即時呼叫 <code class="bg-amber-100 px-1 rounded">recycle()</code> 釋放，導致連續辨識數次後觸發系統 OutOfMemoryError。</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                                <p class="font-bold text-emerald-900 mb-1"><i class="fa-solid fa-wrench mr-1.5"></i>解決方案</p>
+                                <p class="text-slate-700 leading-relaxed">改用 INT4 量化版本的 Gemma 4 模型，在 <code class="bg-emerald-100 px-1 rounded">AndroidManifest.xml</code> 開啟 <code class="bg-emerald-100 px-1 rounded">largeHeap="true"</code>，並於送入推論前將圖片縮放至 512×512 且於推論後主動釋放 Bitmap 記憶體。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 除錯紀錄 3 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="px-2.5 py-1 rounded-md bg-rose-100 text-rose-700 text-xs font-bold">問題 #03</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">Wi-Fi 訊號波動導致串流中斷且無法自動恢復</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100">
+                                <p class="font-bold text-amber-900 mb-1"><i class="fa-solid fa-magnifying-glass mr-1.5"></i>原因分析</p>
+                                <p class="text-slate-700 leading-relaxed">AMB82-mini 在長時間運作或供電電壓微幅下降時，Wi-Fi 連線可能短暫斷開，但原程式僅在 <code class="bg-amber-100 px-1 rounded">setup()</code> 中連線一次，未處理斷線重連。</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                                <p class="font-bold text-emerald-900 mb-1"><i class="fa-solid fa-wrench mr-1.5"></i>解決方案</p>
+                                <p class="text-slate-700 leading-relaxed">於 AMB82-mini <code class="bg-emerald-100 px-1 rounded">loop()</code> 加入心跳偵測與自動重連邏輯，改用穩定 5V/2A 電源供應器；Android 端則實作指數退避（Exponential Backoff）重試機制，斷線 3 秒內可自動恢復畫面。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 章節 7：系統驗證流程
+                 ========================================== -->
+            <section id="sec-7" class="scroll-mt-24">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-mono font-bold text-sm">07</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">系統驗證流程</h2>
+                </div>
+
+                <!-- 測試環境說明 -->
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-5 mb-6 flex flex-wrap gap-6 text-sm text-slate-700">
+                    <div><span class="font-bold text-indigo-900">硬體開發板：</span>Realtek AMB82-mini (5V/2A 供電)</div>
+                    <div><span class="font-bold text-indigo-900">測試手機：</span>Android 14 / 12GB RAM (Snapdragon 8 Gen 2)</div>
+                    <div><span class="font-bold text-indigo-900">網路環境：</span>Wi-Fi 5GHz 區域網路 (離線無外網)</div>
+                </div>
+
+                <!-- 系統驗證測試表 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[680px]">
+                            <thead>
+                                <tr class="bg-slate-900 text-white text-xs sm:text-sm">
+                                    <th class="py-3.5 px-4 font-semibold">編號</th>
+                                    <th class="py-3.5 px-4 font-semibold">測試項目</th>
+                                    <th class="py-3.5 px-4 font-semibold">測試條件</th>
+                                    <th class="py-3.5 px-4 font-semibold">預期結果</th>
+                                    <th class="py-3.5 px-4 font-semibold">實際結果</th>
+                                    <th class="py-3.5 px-4 font-semibold text-center">狀態</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-xs sm:text-sm">
+                                <tr class="hover:bg-slate-50 transition">
+                                    <td class="py-3.5 px-4 font-mono font-bold text-indigo-600">TC-01</td>
+                                    <td class="py-3.5 px-4 font-semibold text-slate-900">Wi-Fi 自動連線</td>
+                                    <td class="py-3.5 px-4 text-slate-600">AMB82-mini 冷開機</td>
+                                    <td class="py-3.5 px-4 text-slate-600">10 秒內連上區網並印出 IP</td>
+                                    <td class="py-3.5 px-4 text-slate-700">平均 4.2 秒成功取得 IP</td>
+                                    <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">PASS</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition">
+                                    <td class="py-3.5 px-4 font-mono font-bold text-indigo-600">TC-02</td>
+                                    <td class="py-3.5 px-4 font-semibold text-slate-900">即時影像串流</td>
+                                    <td class="py-3.5 px-4 text-slate-600">720p 連續串流 30 分鐘</td>
+                                    <td class="py-3.5 px-4 text-slate-600">延遲 &lt; 500ms、無斷線</td>
+                                    <td class="py-3.5 px-4 text-slate-700">平均延遲 260ms，FPS 穩定 15</td>
+                                    <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">PASS</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition">
+                                    <td class="py-3.5 px-4 font-mono font-bold text-indigo-600">TC-03</td>
+                                    <td class="py-3.5 px-4 font-semibold text-slate-900">Gemma 4 物件辨識</td>
+                                    <td class="py-3.5 px-4 text-slate-600">拍攝桌面常見物品（水壺、鍵盤）</td>
+                                    <td class="py-3.5 px-4 text-slate-600">5 秒內以繁中正確描述物品</td>
+                                    <td class="py-3.5 px-4 text-slate-700">首字延遲 1.1s，完整回應 3.4s</td>
+                                    <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">PASS</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition">
+                                    <td class="py-3.5 px-4 font-mono font-bold text-indigo-600">TC-04</td>
+                                    <td class="py-3.5 px-4 font-semibold text-slate-900">離線運作驗證</td>
+                                    <td class="py-3.5 px-4 text-slate-600">關閉路由器外部網際網路</td>
+                                    <td class="py-3.5 px-4 text-slate-600">串流與 AI 推論皆正常運作</td>
+                                    <td class="py-3.5 px-4 text-slate-700">完全離線狀態下功能 100% 正常</td>
+                                    <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">PASS</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition">
+                                    <td class="py-3.5 px-4 font-mono font-bold text-indigo-600">TC-05</td>
+                                    <td class="py-3.5 px-4 font-semibold text-slate-900">斷線自動重連</td>
+                                    <td class="py-3.5 px-4 text-slate-600">手動重啟 AMB82-mini 電源</td>
+                                    <td class="py-3.5 px-4 text-slate-600">App 不閃退並於恢復後自動重連</td>
+                                    <td class="py-3.5 px-4 text-slate-700">開發板重啟後 2.8 秒自動恢復畫面</td>
+                                    <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">PASS</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 章節 8：成果展示（影片或圖片說明）— 核心重點
+                 ========================================== -->
+            <section id="sec-8" class="scroll-mt-24">
+                <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-mono font-bold text-sm">08</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">成果展示（影片與圖片說明）</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-200">
+                        <i class="fa-solid fa-film mr-1"></i> 支援本機影片播放 &amp; YouTube 嵌入
+                    </span>
+                </div>
+
+                <!-- 影片展示主卡片 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200 mb-8">
+                    <!-- 切換分頁按鈕 -->
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-200">
+                        <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+                            <button id="tab-local-btn" onclick="switchVideoTab('local')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition">
+                                <i class="fa-solid fa-file-video mr-1.5"></i>本機影片播放 (HTML5)
+                            </button>
+                            <button id="tab-youtube-btn" onclick="switchVideoTab('youtube')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+                                <i class="fa-brands fa-youtube mr-1.5 text-red-500"></i>嵌入 YouTube 影片
+                            </button>
+                        </div>
+
+                        <!-- 本機選擇檔案按鈕 (在 local 分頁顯示) -->
+                        <div id="local-upload-controls" class="flex items-center gap-2">
+                            <input type="file" id="local-video-input" accept="video/mp4,video/webm,video/ogg" class="hidden">
+                            <label for="local-video-input" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                                <i class="fa-solid fa-upload"></i> 選擇本機影片檔 (.mp4 / .webm)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 分頁 1：HTML5 本機影片播放器 -->
+                    <div id="panel-local" class="space-y-4">
+                        <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner flex items-center justify-center">
+                            <!--
+                                ====================================================================
+                                【給學生的部署提示：如何寫死網站上的預設影片路徑？】
+                                1. 將你的展示影片（例如 demo.mp4）放在與這個 index.html 相同的資料夾中。
+                                2. 在下方 <video> 標籤內加上 src="./demo.mp4"，並移除或隱藏下方的佔位提示層 (#video-placeholder)。
+                                範例：<video id="demo-video-player" src="./demo.mp4" controls class="w-full h-full object-contain"></video>
+                                ====================================================================
+                            -->
+                            <video id="demo-video-player" controls playsinline class="w-full h-full object-contain hidden">
+                                您的瀏覽器不支援 HTML5 影片播放。
+                            </video>
+
+                            <!-- 尚未載入影片時的引導畫面 -->
+                            <div id="video-placeholder" class="text-center p-6 max-w-md">
+                                <div class="w-16 h-16 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-3xl mx-auto mb-4">
+                                    <i class="fa-solid fa-clapperboard"></i>
+                                </div>
+                                <h4 class="text-white font-bold text-lg mb-2">尚未選擇展示影片</h4>
+                                <p class="text-slate-400 text-sm mb-5 leading-relaxed">
+                                    請點擊上方「選擇本機影片檔」按鈕立即載入您的 <code class="text-indigo-300">.mp4</code> 或 <code class="text-indigo-300">.webm</code> 實測影片進行播放，或切換至「嵌入 YouTube 影片」分頁。
+                                </p>
+                                <label for="local-video-input" class="cursor-pointer inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-semibold transition">
+                                    <i class="fa-solid fa-folder-open"></i> 瀏覽電腦中的影片
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="local-video-status" class="hidden flex items-center justify-between px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm">
+                            <span><i class="fa-solid fa-circle-check mr-1.5"></i>已載入影片：<strong id="local-video-name"></strong></span>
+                            <span class="text-emerald-600 font-medium">支援全螢幕與進度條控制</span>
+                        </div>
+                    </div>
+
+                    <!-- 分頁 2：YouTube 嵌入播放器 -->
+                    <div id="panel-youtube" class="hidden space-y-4">
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="youtube-url-input" placeholder="請貼上 YouTube 影片連結（支援 youtube.com/watch?v=... 或 youtu.be/...）" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <button onclick="loadYouTubeVideo()" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold shadow-sm transition shrink-0">
+                                <i class="fa-brands fa-youtube mr-1.5"></i>載入預覽
+                            </button>
+                        </div>
+
+                        <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 flex items-center justify-center">
+                            <!--
+                                【提示】若要寫死 YouTube 嵌入影片，可直接將下方 iframe 的 src 改為：
+                                https://www.youtube.com/embed/你的影片ID
+                                並移除 hidden class 與下方的 #youtube-placeholder
+                            -->
+                            <iframe id="youtube-iframe" class="w-full h-full hidden" src="" title="YouTube 成果展示影片" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+
+                            <div id="youtube-placeholder" class="text-center p-6 max-w-md">
+                                <div class="w-16 h-16 rounded-2xl bg-red-500/20 text-red-400 flex items-center justify-center text-3xl mx-auto mb-4">
+                                    <i class="fa-brands fa-youtube"></i>
+                                </div>
+                                <h4 class="text-white font-bold text-lg mb-2">YouTube 嵌入式播放器</h4>
+                                <p class="text-slate-400 text-sm leading-relaxed">
+                                    在上方輸入框貼上您的專題 Demo YouTube 網址，點擊「載入預覽」即可直接於網頁中播放。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 影片成果文字說明 -->
+                    <div class="mt-6 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <h3 class="font-bold text-slate-900 text-base mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info text-indigo-600"></i> 實作展示影片說明
+                        </h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            本展示影片完整呈現系統從開機到即時互動的流程：首先展示 AMB82-mini 透過 Wi-Fi 將即時畫面低延遲串流至 Android 手機 App；接著將鏡頭對準桌面上的不同物件（如水壺、筆記型電腦、文具），並透過語音輸入提問，Android 本地端的 Gemma 4 模型於 3 秒內正確辨識物件位置與名稱，並同步以繁體中文文字及語音播報回饋給使用者。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 系統實作截圖展示區 -->
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-images text-indigo-600"></i> 系統實作截圖展示
+                        </h3>
+                        <span class="text-xs text-slate-500">點擊卡片右下角圖示可上傳替換預覽圖片</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- 截圖 1 -->
+                        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 flex flex-col">
+                            <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden group">
+                                <img id="gallery-img-1" src="https://placehold.co/600x450/1e293b/e2e8f0?text=AMB82-mini+%E7%A1%AC%E9%AB%94%E6%8E%A5%E7%B7%9A%E5%AF%A6%E6%8B%8D" alt="AMB82-mini 硬體接線實拍" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                <label class="absolute bottom-3 right-3 cursor-pointer w-9 h-9 rounded-full bg-slate-900/80 hover:bg-indigo-600 text-white flex items-center justify-center shadow transition" title="更換預覽圖片">
+                                    <i class="fa-solid fa-camera text-sm"></i>
+                                    <input type="file" accept="image/*" class="hidden" onchange="previewGalleryImage(event, 'gallery-img-1')">
+                                </label>
+                            </div>
+                            <div class="p-4">
+                                <h4 class="font-bold text-slate-900 text-sm mb-1">圖 1：AMB82-mini 硬體配置</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">開發板搭配板載攝影機模組與穩定電源供應，負責即時擷取 720p 影像並透過 Wi-Fi 串流。</p>
+                            </div>
+                        </div>
+
+                        <!-- 截圖 2 -->
+                        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 flex flex-col">
+                            <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden group">
+                                <img id="gallery-img-2" src="https://placehold.co/600x450/312e81/e0e7ff?text=Android+App+%E5%8D%B3%E6%99%82%E4%B8%B2%E6%B5%81%E4%BB%8B%E9%9D%A2" alt="Android App 即時串流介面" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                <label class="absolute bottom-3 right-3 cursor-pointer w-9 h-9 rounded-full bg-slate-900/80 hover:bg-indigo-600 text-white flex items-center justify-center shadow transition" title="更換預覽圖片">
+                                    <i class="fa-solid fa-camera text-sm"></i>
+                                    <input type="file" accept="image/*" class="hidden" onchange="previewGalleryImage(event, 'gallery-img-2')">
+                                </label>
+                            </div>
+                            <div class="p-4">
+                                <h4 class="font-bold text-slate-900 text-sm mb-1">圖 2：Android 即時影像接收</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">手機端 App 成功接收區域網路串流畫面，上方顯示即時 FPS 與連線延遲狀態。</p>
+                            </div>
+                        </div>
+
+                        <!-- 截圖 3 -->
+                        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 flex flex-col">
+                            <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden group">
+                                <img id="gallery-img-3" src="https://placehold.co/600x450/065f46/d1fae5?text=Gemma+4+%E8%A6%96%E8%A6%BA%E5%95%8F%E7%AD%94%E7%B5%90%E6%9E%9C" alt="Gemma 4 視覺問答結果" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                <label class="absolute bottom-3 right-3 cursor-pointer w-9 h-9 rounded-full bg-slate-900/80 hover:bg-indigo-600 text-white flex items-center justify-center shadow transition" title="更換預覽圖片">
+                                    <i class="fa-solid fa-camera text-sm"></i>
+                                    <input type="file" accept="image/*" class="hidden" onchange="previewGalleryImage(event, 'gallery-img-3')">
+                                </label>
+                            </div>
+                            <div class="p-4">
+                                <h4 class="font-bold text-slate-900 text-sm mb-1">圖 3：Gemma 4 本地端辨識結果</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">完全離線狀態下，Gemma 4 精準解析畫面內容並輸出繁體中文描述與語音播報。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 章節 9：個人心得報告
+                 ========================================== -->
+            <section id="sec-9" class="scroll-mt-24">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-mono font-bold text-sm">09</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">個人心得報告</h2>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-slate-200 space-y-6">
+                    <div class="border-l-4 border-indigo-500 pl-5">
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">一、技術實作與跨平台整合收穫</h3>
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            透過這次專題，我深入體會了「嵌入式硬體」與「行動端邊緣 AI」結合的完整開發流程。從一開始在 AMB82-mini 上調整攝影機參數、處理 Wi-Fi 封包傳輸，到後來在 Android 端成功載入 Gemma 4 多模態模型，每一個環節都考驗著對系統資源（記憶體、頻寬、算力）的精準掌控。能夠親眼看到自己串接的系統在完全斷網的環境下流暢回答視覺問題，帶來了極大的成就感。
+                        </p>
+                    </div>
+
+                    <div class="border-l-4 border-amber-500 pl-5">
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">二、遭遇挑戰與除錯過程反思</h3>
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            開發過程中最棘手的是串流延遲與手機記憶體管理問題。起初為了追求畫質而直接傳輸高解析度影像，卻導致延遲飆升與推論卡頓。這次經驗讓我深刻理解到，在 Edge AI 系統設計中，「平衡」比單純追求最高規格更重要——適當的影像降採樣、INT4 模型量化以及良好的執行緒排程，才是讓系統真正具備實用價值的關鍵。
+                        </p>
+                    </div>
+
+                    <div class="border-l-4 border-emerald-500 pl-5">
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">三、對 Edge AI 與 Gemma 4 應用的未來展望</h3>
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            隨著 Gemma 4 等輕量化多模態模型的快速演進，過去必須依賴昂貴雲端 GPU 的視覺理解能力，如今已能在一般智慧型手機與低功耗感測節點上實現。未來我希望能將此架構延伸應用至視障者輔助導盲、居家長輩跌倒偵測與智慧工廠巡檢等場域，在兼顧隱私安全與低成本的前提下，讓 AI 真正走入日常生活。
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 頁尾 -->
+            <footer class="pt-8 pb-12 border-t border-slate-200 text-center text-sm text-slate-500">
+                <p class="font-semibold text-slate-700 mb-1">使用 AMB82-mini 串接安卓 Gemma 4 模型之智慧視覺互動系統</p>
+                <p class="text-xs">© 2026 嵌入式系統與邊緣 AI 專題報告｜本網頁採用 HTML5、Tailwind CSS 與 JavaScript 建置</p>
+            </footer>
+
+        </div>
+    </main>
+
+    <!-- 自訂 Toast 提示訊息（取代 alert） -->
+    <div id="toast-box" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-indigo-400"></i>
+            <span id="toast-message">提示訊息</span>
+        </div>
+    </div>
+
+    <!-- JavaScript 互動邏輯 -->
+    <script>
+        // ==========================================
+        // 1. Toast 提示訊息工具 (不使用 alert)
+        // ==========================================
+        let toastTimer = null;
+        function showToast(message, type = 'info') {
+            const toastBox = document.getElementById('toast-box');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.textContent = message;
+            if (type === 'error') {
+                toastIcon.className = 'fa-solid fa-circle-exclamation text-rose-400';
+            } else if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check text-emerald-400';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info text-indigo-400';
+            }
+
+            toastBox.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastBox.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        // ==========================================
+        // 2. 行動版側邊欄開關控制
+        // ==========================================
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        function openSidebar() {
+            sidebar.classList.remove('-translate-x-full');
+            overlay.classList.remove('hidden');
+        }
+        function closeSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            overlay.classList.add('hidden');
+        }
+
+        mobileMenuBtn.addEventListener('click', openSidebar);
+        closeSidebarBtn.addEventListener('click', closeSidebar);
+        overlay.addEventListener('click', closeSidebar);
+
+        // 點擊側邊欄連結時在手機版自動關閉選單
+        document.querySelectorAll('#sidebar-nav a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 1024) {
+                    closeSidebar();
+                }
+            });
+        });
+
+        // ==========================================
+        // 3. 捲動監聽 (ScrollSpy) 高亮當前章節
+        // ==========================================
+        const sections = document.querySelectorAll('section[id^="sec-"]');
+        const navLinks = document.querySelectorAll('#sidebar-nav .nav-link');
+
+        const observerOptions = {
+            root: null,
+            rootMargin: '-20% 0px -65% 0px',
+            threshold: 0
+        };
+
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === `#${id}`) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(sec => sectionObserver.observe(sec));
+
+        // ==========================================
+        // 4. 成果展示：本機影片與 YouTube 切換控制
+        // ==========================================
+        function switchVideoTab(mode) {
+            const tabLocalBtn = document.getElementById('tab-local-btn');
+            const tabYoutubeBtn = document.getElementById('tab-youtube-btn');
+            const panelLocal = document.getElementById('panel-local');
+            const panelYoutube = document.getElementById('panel-youtube');
+            const localUploadControls = document.getElementById('local-upload-controls');
+
+            if (mode === 'local') {
+                tabLocalBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition';
+                tabYoutubeBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+                panelLocal.classList.remove('hidden');
+                panelYoutube.classList.add('hidden');
+                localUploadControls.classList.remove('hidden');
+            } else {
+                tabYoutubeBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition';
+                tabLocalBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+                panelYoutube.classList.remove('hidden');
+                panelLocal.classList.add('hidden');
+                localUploadControls.classList.add('hidden');
+            }
+        }
+
+        // 本機影片檔案選取與立即播放
+        let currentVideoUrl = null;
+        const localVideoInput = document.getElementById('local-video-input');
+        const videoPlayer = document.getElementById('demo-video-player');
+        const videoPlaceholder = document.getElementById('video-placeholder');
+        const localVideoStatus = document.getElementById('local-video-status');
+        const localVideoName = document.getElementById('local-video-name');
+
+        localVideoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('video/')) {
+                showToast('請選擇有效的影片檔案 (.mp4 / .webm)', 'error');
+                return;
+            }
+
+            // 釋放前一個 ObjectURL 避免記憶體洩漏
+            if (currentVideoUrl) {
+                URL.revokeObjectURL(currentVideoUrl);
+            }
+
+            currentVideoUrl = URL.createObjectURL(file);
+            videoPlayer.src = currentVideoUrl;
+            videoPlayer.classList.remove('hidden');
+            videoPlaceholder.classList.add('hidden');
+            localVideoName.textContent = file.name;
+            localVideoStatus.classList.remove('hidden');
+
+            videoPlayer.play().catch(() => {
+                // 若瀏覽器阻擋自動播放則保持待機讓使用者點擊播放
+            });
+            showToast(`已成功載入影片：${file.name}`, 'success');
+        });
+
+        // YouTube 網址解析與嵌入轉換
+        function extractYouTubeId(url) {
+            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+            const match = url.match(regExp);
+            return (match && match[1]) ? match[1] : null;
+        }
+
+        function loadYouTubeVideo() {
+            const urlInput = document.getElementById('youtube-url-input').value.trim();
+            const iframe = document.getElementById('youtube-iframe');
+            const placeholder = document.getElementById('youtube-placeholder');
+
+            if (!urlInput) {
+                showToast('請先輸入 YouTube 影片連結', 'error');
+                return;
+            }
+
+            const videoId = extractYouTubeId(urlInput);
+            if (!videoId) {
+                showToast('無法辨識 YouTube 連結格式，請確認網址是否正確', 'error');
+                return;
+            }
+
+            iframe.src = `https://www.youtube.com/embed/${videoId}?rel=0`;
+            iframe.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+            showToast('已成功載入 YouTube 嵌入式播放器', 'success');
+        }
+
+        // 支援在 YouTube 輸入框按 Enter 直接載入
+        document.getElementById('youtube-url-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                loadYouTubeVideo();
+            }
+        });
+
+        // ==========================================
+        // 5. 系統實作截圖預覽替換功能
+        // ==========================================
+        function previewGalleryImage(event, imgId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('請選擇圖片檔案', 'error');
+                return;
+            }
+            const imgEl = document.getElementById(imgId);
+            imgEl.src = URL.createObjectURL(file);
+            showToast('已更新截圖預覽', 'success');
+        }
+    </script>
+</body>
+</html>
