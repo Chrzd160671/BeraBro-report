@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rotom Focus V3.2 — Web Serial 控制台</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --card: #131b2c;
+      --border: #23314d;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; display: grid; gap: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; background: var(--card); border: 1px solid var(--border);
+      padding: 14px 18px; border-radius: 12px;
+    }
+    .title-wrap { display: flex; align-items: center; gap: 12px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px var(--red); }
+    .dot.connected { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.5px; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    button {
+      background: #1e293b; color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.88rem;
+      font-weight: 600; transition: background-color 0.08s, border-color 0.08s; touch-action: manipulation;
+    }
+    button:hover:not(:disabled) { background: #2b3b55; border-color: var(--cyan); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    button.primary:hover:not(:disabled) { background: #2563eb; }
+    button.danger { background: #7f1d1d; border-color: var(--red); color: #fecaca; }
+    button.danger:hover:not(:disabled) { background: #991b1b; }
+    button.active { background: var(--cyan); color: #0b101b; border-color: var(--cyan); }
+
+    .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .card-title {
+      font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--muted); display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* 倒數計時區 */
+    .timer-box {
+      text-align: center; padding: 14px 10px; background: #0d1422;
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+    .badges { display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: #1e293b; border: 1px solid var(--border);
+    }
+    .badge.cyan { color: var(--cyan); border-color: var(--cyan); }
+    .badge.green { color: var(--green); border-color: var(--green); }
+    .badge.yellow { color: var(--yellow); border-color: var(--yellow); }
+    .badge.red { color: var(--red); border-color: var(--red); }
+
+    .clock {
+      font-size: 3.6rem; font-weight: 800; font-variant-numeric: tabular-nums;
+      letter-spacing: 2px; color: var(--cyan); line-height: 1.1;
+    }
+    .comment { margin-top: 8px; font-size: 0.92rem; color: var(--yellow); min-height: 1.4em; }
+
+    .progress-track {
+      height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 10px;
+    }
+    .progress-fill { height: 100%; width: 0%; background: var(--cyan); transition: none; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat {
+      background: #0d1422; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px; text-align: center;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--muted); }
+    .stat-val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+
+    /* 控制按鈕區 */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .config-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .input-group { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+    input[type="number"], input[type="text"] {
+      background: #0d1422; border: 1px solid var(--border); color: var(--text);
+      padding: 7px 10px; border-radius: 8px; font-size: 0.88rem; width: 88px;
+    }
+    input[type="text"] { flex: 1; width: auto; }
+
+    /* 視覺偵測畫布 */
+    .canvas-wrap {
+      position: relative; background: #070b13; border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .vision-meta {
+      display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted);
+      flex-wrap: wrap; gap: 6px;
+    }
+
+    /* 終端機紀錄 */
+    .log-box {
+      background: #070b13; border: 1px solid var(--border); border-radius: 8px;
+      height: 150px; overflow-y: auto; padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem; color: #cbd5e1; white-space: pre-wrap; word-break: break-all;
+    }
+    .log-tx { color: var(--cyan); }
+    .log-err { color: var(--red); }
+    [hidden]{display:none!important}
+    body{background:radial-gradient(ellipse at top left,#182940 0,#0b101b 55%);min-height:100vh}
+    .container{max-width:1200px}
+    header{border-color:#2c405f}
+    h2{font-size:1.18rem;letter-spacing:.01em} h3{font-size:.95rem}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px}
+    .tabs button{flex:1;min-width:100px;border-color:transparent;background:transparent}
+    .tabs button.active{background:#173749;border-color:#2c8298;color:#baf7fa}
+    .storeline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.8rem;padding:0 4px}
+    .manager-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:16px}
+    .history-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+    .muted{font-size:.83rem;color:var(--muted)}
+    .section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .form-stack{display:grid;gap:10px}
+    .form-row{display:flex;gap:12px;align-items:end}
+    .form-row>label{flex:1;min-width:0}
+    .wrap{flex-wrap:wrap}.wrap>label{min-width:130px}
+    form label,.form-row label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:.83rem}
+    select,input[type=date],textarea{background:#0d1422;color:var(--text);border:1px solid var(--border);padding:9px 10px;border-radius:8px;font:inherit;min-width:0}
+    form input[type=text],form input:not([type]),form input[type=number]{width:100%}
+    textarea{width:100%;min-height:76px;resize:vertical}
+    .record-list{display:grid;gap:8px}
+    .record{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#101929;border:1px solid var(--border);border-radius:9px;padding:10px 12px;flex-wrap:wrap}
+    .record-main{flex:1;min-width:130px;overflow-wrap:anywhere}
+    .record-main strong{display:block;font-size:.94rem}
+    .record .btn-row button{font-size:.76rem;padding:5px 9px}
+    .record.selected{border-color:var(--cyan);background:#143042}
+    .detail,.chart-card{background:#0d1422;border:1px solid var(--border);border-radius:10px;padding:14px;display:grid;gap:12px}
+    .chart-card{min-width:0}
+    .bar-chart{display:flex;align-items:end;gap:5px;height:177px;overflow-x:auto;padding:5px 2px 0}
+    .bar-unit{height:100%;min-width:20px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;color:var(--muted);font-size:.68rem}
+    .bar{background:linear-gradient(#22d3ee,#0e7490);border-radius:4px 4px 0 0;min-height:2px;width:80%}
+    .heatmap{display:grid;grid-template-columns:42px repeat(7,minmax(20px,1fr));gap:5px;font-size:.72rem;text-align:center;align-items:center}
+    .heat-cell{border-radius:4px;min-height:24px;display:grid;place-items:center;color:var(--text)}
+    .timeline{display:grid;gap:7px;max-height:300px;overflow:auto}
+    .timeline div{border-left:2px solid #2c8298;padding-left:9px;font-size:.8rem;color:var(--muted)}
+    .meter{height:8px;background:#263345;border-radius:10px;overflow:hidden}.meter i{display:block;height:100%;background:#22d3ee}
+    .empty{padding:20px;border:1px dashed #334155;border-radius:9px;color:var(--muted);text-align:center}
+    .bear-panel{display:grid;grid-template-columns:115px 1fr;align-items:center;gap:14px;background:#1b1a25;border:1px solid #534238;border-radius:12px;padding:10px}
+    #bearPreview{width:115px;height:100px;image-rendering:pixelated}
+    .bear-panel h3{color:#ffd8a2}
+    #liveTask{width:100%}
+    @media(max-width:760px){.manager-grid,.history-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}.form-row{flex-wrap:wrap}.form-row>label{min-width:100px}.tabs button{font-size:.78rem;min-width:86px}}
+    .reward-live{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#252236;border:1px solid #584963;border-radius:12px;padding:13px 14px}
+    #rewardLiveXp{color:#ffdc91;white-space:nowrap}
+    .reward-hero{display:grid;grid-template-columns:160px 1fr;align-items:center;gap:18px;background:#211e30;border:1px solid #5c485a;border-radius:14px;padding:20px}
+    .reward-hero canvas{width:160px;height:140px;image-rendering:pixelated;transform-origin:50% 85%}
+    .reward-hero h2{color:#ffdc91}
+    .reward-dance{animation:bop .45s ease-in-out infinite alternate}
+    .reward-wiggle{animation:wiggle .36s ease-in-out infinite alternate}
+    @keyframes bop{0%{transform:translate(-6px,0) rotate(-7deg)}100%{transform:translate(6px,-9px) rotate(7deg)}}
+    @keyframes wiggle{0%{transform:translateX(-7px) rotate(-11deg)}100%{transform:translateX(7px) rotate(11deg)}}
+    @media(prefers-reduced-motion:reduce){.reward-dance,.reward-wiggle{animation:none!important}}
+    @media(max-width:550px){.reward-hero{grid-template-columns:106px 1fr;padding:12px;gap:10px}.reward-hero canvas{width:106px;height:93px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-wrap">
+        <div id="statusDot" class="dot"></div>
+        <div>
+          <h1>Rotom Focus V3.2 控制台</h1>
+          <div style="font-size:0.78rem; color:var(--muted);">
+            RTSP：<span id="rtspText">尚未連線</span>
+            <button id="btnCopyRtsp" style="padding:2px 8px; font-size:0.72rem; margin-left:6px;" disabled>複製</button>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnConnect" class="primary">連線 USB Serial</button>
+        <button id="btnMute" disabled>靜音：關</button>
+        <button id="btnPing" disabled>手動同步 (PING)</button>
+      </div>
+    </header>
+
+<nav class="tabs" aria-label="功能頁面">
+  <button data-page="live" class="active">即時控制</button><button data-page="tasks">學習任務</button><button data-page="history">歷史紀錄</button><button data-page="stats">統計分析</button><button data-page="goals">目標管理</button><button data-page="report">學習報告</button><button data-page="rewards">小熊獎勵</button>
+</nav>
+<div class="storeline"><span id="dbStatus">正在啟動本機資料庫…</span><span id="captureStatus">等待 V3 裝置資料</span></div>
+
+<section class="page" id="page-live"><div class="grid">
+      <!-- 左側：計時與控制 -->
+      <div class="card">
+        <div class="card-title">
+          <span>系統狀態與專注計時</span>
+          <span id="uptimeText">Uptime: 0s</span>
+        </div>
+
+        <div class="form-row"><label>本次學習任務<select id="liveTask"><option value="">自由學習（未指定任務）</option></select></label><button id="startTask" disabled class="primary">開始任務</button></div>
+        <div class="reward-live"><div><strong id="rewardLiveTitle">小熊成就</strong><p id="rewardLiveText" class="muted" role="status">完成本次學習目標即可獲得獎勵。</p></div><strong id="rewardLiveXp">0 XP</strong></div>
+        <div class="timer-box">
+          <div class="badges">
+            <span id="modeBadge" class="badge cyan">MODE: --</span>
+            <span id="stateBadge" class="badge">STATE: --</span>
+            <span id="seatBadge" class="badge">SEAT: --</span>
+            <span id="visionBadge" class="badge">VISION: --</span>
+          </div>
+          <div id="clockText" class="clock">00:00</div>
+          <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+          <div id="commentText" class="comment">請點擊右上角「連線 USB Serial」選擇開發板連接埠（115200 bps）</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat"><div class="stat-label">在席計時</div><div id="statFocus" class="stat-val">0s</div></div>
+          <div class="stat"><div class="stat-label">離席次數</div><div id="statInt" class="stat-val">0</div></div>
+          <div class="stat"><div class="stat-label">完成場次</div><div id="statComp" class="stat-val">0</div></div>
+          <div class="stat"><div class="stat-label">場次結果</div><div id="statRes" class="stat-val">none</div></div>
+        </div>
+
+        <div class="card-title" style="margin-top:4px;"><span>模式切換</span></div>
+        <div class="btn-row">
+          <button class="cmd-btn" data-mode="PET" data-cmd="!1" disabled>陪伴模式 (PET)</button>
+          <button class="cmd-btn" data-mode="FOCUS" data-cmd="!2" disabled>專注模式 (FOCUS)</button>
+          <button class="cmd-btn" data-mode="GUARD" data-cmd="!3" disabled>警戒模式 (GUARD)</button>
+        </div>
+
+        <div id="bearPanel" class="bear-panel" hidden><canvas id="bearPreview" width="40" height="35"></canvas><div><h3 id="bearPanelTitle">小熊陪伴</h3><p id="bearStatus" class="muted">等待靠近</p><p id="bearCount" class="muted">互動 0 次</p><button id="bearPetButton" class="cmd-btn" data-cmd="!B" disabled>摸摸小熊</button></div></div>
+        <div class="card-title"><span>專注與互動控制</span></div>
+        <div id="commandStatus" role="status" aria-live="polite" style="color:var(--muted);font-size:.8rem;min-height:1.4em">尚未連線</div>
+        <div class="btn-row">
+          <button class="cmd-btn danger" data-cmd="!B" disabled>🔴 虛擬紅鍵 (!B)</button>
+          <button class="cmd-btn" data-cmd="START" disabled>開始 (START)</button>
+          <button class="cmd-btn" data-cmd="PAUSE" disabled>暫停 (PAUSE)</button>
+          <button class="cmd-btn" data-cmd="RESUME" disabled>恢復 (RESUME)</button>
+          <button class="cmd-btn" data-cmd="END" disabled>提前結束 (END)</button>
+          <button class="cmd-btn" data-cmd="!R" disabled>重設 (RESET)</button>
+        </div>
+
+        <div class="card-title"><span>時間設定（秒） &amp; 特效觸發</span></div>
+        <div class="config-row">
+          <div class="input-group">
+            <label>專注</label>
+            <input id="inputFocusSec" type="number" min="5" max="7200" value="1500" />
+            <button id="btnSetFocus" disabled>套用</button>
+          </div>
+          <div class="input-group">
+            <label>休息</label>
+            <input id="inputBreakSec" type="number" min="5" max="1800" value="300" />
+            <button id="btnSetBreak" disabled>套用</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="cmd-btn" data-cmd="AI:SCAN" disabled>小熊思考</button>
+          <button class="cmd-btn" data-cmd="AI:HAPPY" disabled>小熊開心</button>
+          <button class="cmd-btn" data-cmd="SHOCK" disabled>GUARD 觸發警報</button>
+        </div>
+      </div>
+
+      <!-- 右側：AI 視覺與 Serial 終端機 -->
+      <div class="card">
+        <div class="card-title">
+          <span>AI 人員偵測與在席區域（虛線框）</span>
+          <span id="pcountText">人數: 0</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="visionCanvas" width="576" height="320"></canvas>
+        </div>
+        <div class="vision-meta">
+          <span id="posText">中心點: (0.00, 0.00)</span>
+          <span id="areaText">面積: 0.000 (門檻 ≥ 0.035)</span>
+          <span id="btnText">實體紅鍵: 放開 (0)</span>
+        </div>
+
+        <div class="card-title" style="margin-top:4px;">
+          <span>Serial 指令終端機</span>
+          <button id="btnClearLog" style="padding:2px 8px; font-size:0.72rem;">清除</button>
+        </div>
+        <div id="logBox" class="log-box"></div>
+        <div class="btn-row">
+          <input id="rawCmdInput" type="text" placeholder="輸入自訂指令（例如 FOCUS:60 或 !2）" disabled />
+          <button id="btnSendRaw" disabled>送出</button>
+        </div>
+      </div>
+    </div></section>
+<section id="page-tasks" class="page" hidden>
+  <div class="manager-grid">
+    <article class="card">
+      <h2>科目管理</h2>
+      <form id="subjectForm" class="form-stack"><label>科目名稱<input id="subjectName" required maxlength="60" placeholder="例如：電子學"></label><div class="btn-row"><button type="submit" class="primary" id="subjectSave">新增科目</button><button type="button" id="subjectCancel" hidden>取消編輯</button></div></form>
+      <div id="subjectList" class="record-list"></div>
+    </article>
+    <article class="card">
+      <h2>學習任務</h2>
+      <form id="taskForm" class="form-stack"><label>任務名稱<input id="taskName" maxlength="100" required placeholder="例如：複習 BJT 放大器"></label><div class="form-row"><label>科目<select id="taskSubject"></select></label><label>預計分鐘<input type="number" id="taskTarget" min="1" max="120" value="25" required></label></div><div class="btn-row"><button type="submit" class="primary" id="taskSave">新增任務</button><button type="button" id="taskCancel" hidden>取消編輯</button></div></form>
+      <div id="taskList" class="record-list"></div>
+    </article>
+  </div>
+</section>
+<section id="page-history" class="page" hidden>
+  <article class="card">
+    <div class="section-head"><div><h2>學習歷程</h2><p class="muted">依照場次查看板端時間、事件與學習反思。</p></div><div class="btn-row"><button id="exportCsv">匯出 CSV</button><button id="exportJson">備份 JSON</button><button id="restoreBtn">還原備份</button><input type="file" id="restoreInput" accept=".json,application/json" hidden></div></div>
+    <div class="form-row"><label>科目<select id="historySubject"></select></label><label>區間<select id="historyPeriod"><option value="all">全部</option><option value="today">今日</option><option value="week">本週</option><option value="month">本月</option></select></label></div>
+    <div class="manager-grid history-grid"><div id="sessionList" class="record-list"></div><div id="sessionDetail" class="detail"><p class="muted">選擇一筆場次以查看詳細資料。</p></div></div>
+  </article>
+</section>
+<section id="page-stats" class="page" hidden>
+  <article class="card">
+    <div class="section-head"><div><h2>學習數據總覽</h2><p class="muted">在席時間不是專注力；未完成及中斷場次仍會記錄已知時間。</p></div><select id="statsPeriod"><option value="week">本週</option><option value="month">本月</option><option value="today">今日</option></select></div>
+    <div id="statsKpis" class="stats-grid"></div>
+    <div class="manager-grid"><div class="chart-card"><h3>每日在席時間（分鐘）</h3><div id="dailyChart" class="bar-chart"></div></div><div class="chart-card"><h3>科目時間分配</h3><div id="subjectChart" class="record-list"></div></div></div>
+    <div class="chart-card"><h3>每週場次開始時段</h3><p class="muted">每格代表該時段開始的場次數，非效率或持續時間。</p><div id="heatmap" class="heatmap"></div></div>
+  </article>
+</section>
+<section id="page-goals" class="page" hidden>
+  <article class="card">
+    <h2>科目學習目標</h2>
+    <form id="goalForm" class="form-row wrap"><label>科目<select id="goalSubject" required></select></label><label>週期<select id="goalPeriod"><option value="day">每日</option><option value="week">每週</option></select></label><label>目標分鐘<input id="goalMinutes" type="number" min="1" max="10080" required value="60"></label><button class="primary" type="submit">設定目標</button></form>
+    <div id="goalList" class="record-list"></div>
+  </article>
+</section>
+<section id="page-report" class="page" hidden>
+  <article class="card">
+    <div class="section-head"><h2>每日學習報告</h2><div class="btn-row"><input id="reportDate" type="date"><button id="reportDownload">下載文字報告</button></div></div>
+    <div id="reportBody"></div>
+    <p class="muted">目前為統計與規則產生的觀察，非 Gemma 推論。後續可將 JSON 交給生成式 AI 分析。</p>
+  </article>
+</section>
+
+<section id="page-rewards" class="page" hidden>
+    <article class="card">
+      <div class="reward-hero"><canvas id="rewardDemoCanvas" width="40" height="35"></canvas><div><h2>小熊成就</h2><p id="rewardLevel" style="color:#ffdc91;font-size:1.5rem;font-weight:700">Lv.1 · 0 XP</p><div class="meter"><i id="rewardMeter" style="width:0%;background:#e8bb65"></i></div><p id="rewardNext" class="muted">距離下一級 100 XP</p><p id="demoStatus" class="muted" role="status">完成學習目標，小熊會為你慶祝！</p></div></div>
+      <div class="btn-row"><button id="previewDance" class="primary">預覽跳舞</button><button id="previewWiggle">預覽搖屁股</button></div>
+      <p class="muted">預覽不會增加 XP；板端在學習、警戒或播放中時，只播放網頁預覽。</p>
+      <div class="stats-grid" id="rewardStats"></div>
+      <h3>獎勵規則</h3><p class="muted">完成一次在席時間目標 +10 XP；手動確認學習任務完成 +20 XP；科目每日目標 +30 XP；科目每週目標 +50 XP。每 100 XP 升一級，同一場次、任務或科目週期只計一次，不因失敗扣分。</p>
+      <h3>獎勵歷程</h3><div id="rewardList" class="record-list"></div>
+    </article>
+</section>
+  </div>
+
+  <script>
+    let pendingBoardReward="";
+    let port = null, reader = null, writer = null;
+    let connectionState = "idle", readTask = null, writeTask = null;
+    let currentMuted = false, latestRtsp = "", latestData = null;
+    let lastDataAt = 0, rafId = 0, lastVisionKey = "";
+    let queue = [], awaiting = [];
+    const textEncoder = new TextEncoder();
+    const $ = id => document.getElementById(id);
+    const canvas = $("visionCanvas");
+    const ctx = canvas.getContext("2d");
+    const controls = [...document.querySelectorAll(".cmd-btn, #btnMute, #btnPing, #btnSetFocus, #btnSetBreak, #rawCmdInput, #btnSendRaw, #btnCopyRtsp, #startTask")];
+    const modeButtons = [...document.querySelectorAll("[data-mode]")];
+    function setText(id, value) {
+      const el = $(id), text = String(value);
+      if (el.textContent !== text) el.textContent = text;
+    }
+    function status(msg, color = "var(--muted)") {
+      setText("commandStatus", msg);
+      $("commandStatus").style.color = color;
+    }
+    function appendLog(msg, cls = "") {
+      const box = $("logBox"), line = document.createElement("div");
+      if (cls) line.className = cls;
+      line.textContent = `[${new Date().toLocaleTimeString()}] ${String(msg).slice(0, 500)}`;
+      box.appendChild(line);
+      while (box.childNodes.length > 60) box.removeChild(box.firstChild);
+      box.scrollTop = box.scrollHeight;
+    }
+    function setConnectionState(next) {
+      connectionState = next;
+      if(next === "fault" || next === "closing" || next === "idle") markGap();
+      const connected = next === "connected";
+      $("statusDot").classList.toggle("connected", connected);
+      $("btnConnect").disabled = next === "connecting" || next === "closing";
+      setText("btnConnect", next === "connecting" ? "連線中…" : next === "closing" ? "中斷中…" :
+        (connected || next === "fault") ? "中斷連線" : "連線 USB Serial");
+      $("btnConnect").classList.toggle("primary", next === "idle");
+      $("btnConnect").classList.toggle("danger", connected || next === "fault");
+      if(!connected)pendingBoardReward="";
+      controls.forEach(el => el.disabled = !connected);
+      $("btnCopyRtsp").disabled = !connected || !latestRtsp;
+    }
+    function timed(promise, ms, label) {
+      let timer;
+      return Promise.race([promise, new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(label)), ms);
+      })]).finally(() => clearTimeout(timer));
+    }
+    // 按下就加入單一 FIFO，互動與寫入結果分開顯示。不同命令不互相阻塞 UI。
+    function sendCommand(cmd) {
+      cmd = cmd.trim();
+      if (connectionState !== "connected" || !writer || !cmd) return false;
+      if (/[\r\n]/.test(cmd) || cmd.length > 64) {
+        status("指令必須為 64 字元內的單行文字", "var(--red)"); return false;
+      }
+      if (queue.length + awaiting.length >= 12) {
+        status("指令暫時過多，請等待板端回覆", "var(--yellow)"); return false;
+      }
+      queue.push({cmd, at: performance.now()});
+      status(`排入傳送：${cmd}`, "var(--cyan)");
+      startWriter();
+      return true;
+    }
+    function startWriter() {
+      if (writeTask) return;
+      const localWriter = writer;
+      writeTask = (async () => {
+        while (connectionState === "connected" && queue.length) {
+          const item = queue.shift();
+          awaiting.push(item);
+          try {
+            await timed(localWriter.write(textEncoder.encode(item.cmd + "\n")), 2000, "USB 寫入逾時");
+            appendLog(`TX > ${item.cmd}`, "log-tx");
+            // ACK 可能比 write 的 Promise 更早回來，不覆蓋已確認的訊息
+            if (awaiting.includes(item)) status(`USB 已送出：${item.cmd}，等待板端回覆`, "var(--yellow)");
+          } catch (err) {
+            queue.length = 0; awaiting.length = 0;
+            if (connectionState === "connected") {
+              setConnectionState("fault");
+              status(`傳送失敗：${err.message}。請中斷後重連，不會自動重送。`, "var(--red)");
+              appendLog(err.message, "log-err");
+            }
+            break;
+          }
+        }
+      })().finally(() => { writeTask = null; if (connectionState === "connected" && queue.length) startWriter(); });
+    }
+
+    async function connectSerial() {
+      if (connectionState !== "idle") return;
+      if (!("serial" in navigator)) {
+        status("請使用電腦版 Chrome 或 Edge，並從安全環境開啟網頁。", "var(--red)"); return;
+      }
+      setConnectionState("connecting");
+      status("正在選擇 USB 連接埠…");
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        writer = port.writable.getWriter();
+        reader = port.readable.getReader();
+        latestData = null; lastDataAt = 0; latestRtsp = ""; lastVisionKey = "";
+        queue = []; awaiting = [];
+        setConnectionState("connected");
+        // 先啟動讀取，再發出 PING，避免板端回傳時瀏覽器尚未讀取。
+        readTask = readLoop(reader);
+        appendLog("已連線至開發板 (115200 bps)");
+        sendCommand("PING");
+      } catch (err) {
+        appendLog(`連線失敗: ${err.message}`, "log-err");
+        await disconnectSerial();
+        status(`連線失敗：${err.message}`, "var(--red)");
+      }
+    }
+    async function disconnectSerial() {
+      if (connectionState === "closing") return;
+      setConnectionState("closing");
+      queue.length = 0; awaiting.length = 0;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0; latestData = null;
+      const localPort = port, localReader = reader, localWriter = writer;
+      let closeError = null;
+      try { if (localReader) await timed(localReader.cancel(), 1200, "讀取取消逾時"); } catch (e) { closeError = e; }
+      try { if (readTask) await timed(readTask, 1500, "讀取結束逾時"); } catch (e) { closeError = e; }
+      try { if (writeTask) await timed(writeTask, 2500, "寫入結束逾時"); } catch (e) { closeError = e; }
+      try { if (localWriter) localWriter.releaseLock(); } catch (e) { closeError = e; }
+      try { if (localPort) await timed(localPort.close(), 2500, "連接埠關閉逾時"); } catch (e) { closeError = e; }
+      reader = writer = port = null; readTask = writeTask = null;
+      latestRtsp = ""; lastDataAt = 0;
+      setText("rtspText", "尚未連線");
+      setConnectionState("idle");
+      const message = closeError ? "連線清理異常，若無法重新連線請重新整理頁面或拔插 USB。" : "已中斷連線";
+      status(message, closeError ? "var(--red)" : "var(--muted)");
+      appendLog(message, closeError ? "log-err" : "");
+    }
+
+    async function readLoop(localReader) {
+      const decoder = new TextDecoder();
+      let buffer = "", discard = false;
+      try {
+        while (connectionState === "connected" || connectionState === "fault") {
+          const { value, done } = await localReader.read();
+          if (done) break;
+          buffer += decoder.decode(value, {stream:true});
+          const lines = buffer.split("\n");
+          buffer = lines.pop();
+          for (const line of lines) {
+            if (discard) { discard = false; continue; }
+            if (line.length <= 4096) handleSerialLine(line.trim());
+          }
+          if (buffer.length > 4096) { buffer = ""; discard = true; }
+        }
+      } catch (err) {
+        if (connectionState === "connected") appendLog(`讀取中斷：${err.message}`, "log-err");
+      } finally {
+        try { localReader.releaseLock(); } catch {}
+        if (reader === localReader) reader = null;
+        if (connectionState === "connected") {
+          setConnectionState("fault");
+          status("Serial 已停止讀取，請中斷後重連。", "var(--red)");
+        }
+      }
+    }
+    function handleSerialLine(line) {
+      if (!line) return;
+      if (line.startsWith("DATA:")) {
+        try {
+          latestData = JSON.parse(line.slice(5)); lastDataAt = performance.now();
+          try { captureTelemetry(latestData); } catch (e) { storageError("紀錄失敗："+e.message); }
+          // 每個動畫幀最多更新一次，舊資料不排隊重畫。
+          if (!rafId) rafId = requestAnimationFrame(() => {
+            rafId = 0;
+            if (latestData && connectionState === "connected") updateDashboard(latestData);
+          });
+        } catch (err) { appendLog("JSON 資料無法解析", "log-err"); }
+      } else if (line.startsWith("ACK:")) {
+        const cmd = line.slice(4);
+        const idx = awaiting.findIndex(item => item.cmd === cmd);
+        if (idx >= 0) {
+          const [item] = awaiting.splice(idx, 1);
+          const ms = Math.round(performance.now() - item.at);
+          status(`板端已處理：${cmd} · ${ms} ms（結果以狀態欄為準）`, "var(--green)");
+          appendLog(`ACK < ${cmd} (${ms} ms)`);
+        }
+      } else {
+        appendLog(`RX < ${line}`, line.startsWith("ERR:") ? "log-err" : "");
+        if(line==="REWARD:START")setText("demoStatus","板端已開始繪製小熊！");
+        if(line==="REWARD:DONE")setText("demoStatus","板端小熊慶祝完成！");
+        if(line==="ERR:REWARD_BUSY")setText("demoStatus","板端忙碌，請稍後再預覽。");
+        if(line==="ERR:REWARD_PLAYING")setText("demoStatus","請等待小熊完成慶祝。");
+      }
+    }
+    // 不等待 ACK 才允許下一次操作；逾時不重送，避免 !B 執行兩次。
+    setInterval(() => {
+      if (connectionState !== "connected") return;
+      const now = performance.now();
+      const expired = awaiting.filter(item => now - item.at > 2500);
+      if (expired.length) {
+        awaiting = awaiting.filter(item => now - item.at <= 2500);
+        status(`未收到 ACK：${expired.at(-1).cmd}（若使用舊韌體不支援 ACK，請更新兩個檔案）`, "var(--yellow)");
+      }
+      if (lastDataAt && now - lastDataAt > 2000) {
+        setText("visionBadge", "DATA: 未更新");
+        $("visionBadge").className = "badge red";
+      }
+    }, 250);
+
+    function formatClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateDashboard(d) {
+      refreshLiveTask(d);
+      renderBear(d);
+      flushBoardReward();
+      // 模式與狀態標籤
+      setText("modeBadge", `MODE: ${d.mode}`);
+      setText("stateBadge", `STATE: ${d.state}`);
+      $("stateBadge").className = "badge " + (
+        d.state === "FOCUS" ? "cyan" :
+        ["REWARD","BREAK","REVIEW"].includes(d.state) ? "green" :
+        d.state === "SHOCK_ALARM" ? "red" : "yellow"
+      );
+
+      setText("seatBadge", d.seat_present ? "SEAT: 在席" : "SEAT: 離席");
+      $("seatBadge").className = "badge " + (d.seat_present ? "green" : "yellow");
+
+      setText("visionBadge", d.vision_fresh ? "VISION: 正常" : "VISION: 逾時");
+      $("visionBadge").className = "badge " + (d.vision_fresh ? "green" : "red");
+
+      // 標示目前模式按鈕
+      modeButtons.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === d.mode);
+      });
+
+      // 時鐘與進度條
+      setText("clockText", d.state==="REWARD"?"慶祝中":formatClock(d.remain_sec || 0));
+      setText("commentText", d.comment || "");
+      setText("uptimeText", `Uptime: ${d.up || 0}s`);
+
+      const pct = d.target_sec > 0 ? Math.min(100, (d.focus_sec / d.target_sec) * 100) : 0;
+      const width = `${pct.toFixed(1)}%`;
+      if ($("progressFill").style.width !== width) $("progressFill").style.width = width;
+
+      // 統計數據
+      setText("statFocus", `${d.focus_sec || 0}s`);
+      setText("statInt", d.interruptions || 0);
+      setText("statComp", d.completed_sessions || 0);
+      setText("statRes", d.session_result || "none");
+
+      // 靜音與 RTSP
+      currentMuted = !!d.mute;
+      setText("btnMute", `靜音：${currentMuted ? "開" : "關"}`);
+      if (d.rtsp && d.rtsp !== latestRtsp) {
+        latestRtsp = d.rtsp;
+        setText("rtspText", latestRtsp);
+        $("btnCopyRtsp").disabled = false;
+      }
+
+      // 視覺數據與畫布
+      setText("pcountText", `人數: ${d.pcount || 0}`);
+      setText("posText", `中心點: (${Number(d.px).toFixed(2)}, ${Number(d.py).toFixed(2)})`);
+      setText("areaText", `面積: ${Number(d.area).toFixed(3)} (門檻 ≥ 0.035)`);
+      setText("btnText", `實體紅鍵: ${d.btn ? "按下" : "放開"} (${d.bcnt || 0})`);
+
+      const key = JSON.stringify([d.person, d.vision_fresh, d.seat_present, d.box, d.px, d.py]);
+      if (key !== lastVisionKey) { lastVisionKey = key; drawVision(d); }
+    }
+
+    function drawVision(d) {
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // 背景格線
+      ctx.strokeStyle = "#162033";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y < H; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      // 在席有效區域 (X: 0.10-0.90, Y: 0.05-0.85)
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = d.seat_present ? "#34d399" : "#64748b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(W * 0.10, H * 0.05, W * 0.80, H * 0.80);
+      ctx.restore();
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("在席判定區 (X: 0.10~0.90, Y: 0.05~0.85)", W * 0.10 + 6, H * 0.05 + 16);
+
+      // 繪製 YOLO 偵測框與中心點
+      if (d.vision_fresh && d.person && Array.isArray(d.box) && d.box.length === 4) {
+        const [x1, y1, x2, y2] = d.box;
+        ctx.strokeStyle = d.seat_present ? "#22d3ee" : "#fbbf24";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x1 * W, y1 * H, (x2 - x1) * W, (y2 - y1) * H);
+
+        // 中心點
+        ctx.fillStyle = "#f87171";
+        ctx.beginPath();
+        ctx.arc(d.px * W, d.py * H, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 綁定事件
+    $("btnConnect").addEventListener("click", () => (connectionState === "connected" || connectionState === "fault") ? disconnectSerial() : connectSerial());
+    $("btnMute").addEventListener("click", () => sendCommand(currentMuted ? "MUTE:0" : "MUTE:1"));
+    $("btnPing").addEventListener("click", () => sendCommand("PING"));
+    $("btnClearLog").addEventListener("click", () => $("logBox").innerHTML = "");
+    $("btnCopyRtsp").addEventListener("click", () => {
+      if (latestRtsp) navigator.clipboard.writeText(latestRtsp).catch(err => status("無法複製：" + err.message, "var(--red)"));
+    });
+
+    document.querySelectorAll(".cmd-btn").forEach(btn => {
+      btn.addEventListener("click", () => sendCommand(btn.dataset.cmd));
+    });
+
+    $("btnSetFocus").addEventListener("click", () => {
+      const v = $("inputFocusSec").value.trim();
+      if (v) sendCommand(`FOCUS:${v}`);
+    });
+    $("btnSetBreak").addEventListener("click", () => {
+      const v = $("inputBreakSec").value.trim();
+      if (v) sendCommand(`BREAK:${v}`);
+    });
+
+    $("btnSendRaw").addEventListener("click", () => {
+      const v = $("rawCmdInput").value.trim();
+      if (v) { sendCommand(v); $("rawCmdInput").value = ""; }
+    });
+    $("rawCmdInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") $("btnSendRaw").click();
+    });
+
+    // 初始空畫布
+    drawVision({ person: false, seat_present: false });
+    // ================ V3 Local learning database =================
+    const storeNames=["subjects","tasks","sessions","events","goals","rewards"];
+    const records=Object.fromEntries(storeNames.map(n=>[n,new Map()]));
+    let db=null, dbReady=false, dbFault=false, pending=new Map(), flushTimer=0, saving=false;
+    let page="live", selectedSession=null, editSubjectId=null, editTaskId=null, activeSessionId=null;
+    let renderTimer=0, gapOpen=false, lastCaptureAt=0, lastCaptureKey="", lastSavedAt=0;
+    const uid=()=>globalThis.crypto?.randomUUID?.() || (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)+"-"+Math.random().toString(36).slice(2));
+    const list=n=>Array.from(records[n].values());
+    const get=(n,id)=>records[n].get(id);
+    const num=(v)=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0;
+    const dur=ms=>{const s=Math.floor(num(ms)/1000);return s>=3600?`${Math.floor(s/3600)}h ${Math.floor(s/60)%60}m`:s>=60?`${Math.floor(s/60)}m ${s%60}s`:`${s}s`;};
+    const fmtDate=ms=>ms?new Date(ms).toLocaleString("zh-TW",{hour12:false}):"—";
+    const localDay=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
+    const stamp=()=>Date.now();
+    const resultName={running:"進行中",completed:"完成",ended_early:"提前結束",cancelled:"取消",interrupted:"紀錄中斷"};
+    const eventName={FOCUS:"在席計時",AWAY:"離席暫停",VISION:"影像失效暫停",PAUSED:"手動暫停",REWARD:"小熊慶祝",BREAK:"休息",REVIEW:"成果檢視",IDLE:"返回待機",GAP:"資料連線中斷",RECONNECT:"恢復資料連線",RECOVERED:"從板端恢復場次",END:"場次結束"};
+    function el(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(cls)node.className=cls;return node;}
+    function act(label,fn,cls=""){const b=el("button",label,cls);b.type="button";b.addEventListener("click",fn);return b;}
+    function clear(node){node.replaceChildren();}
+    function empty(node,text){node.append(el("div",text,"empty"));}
+    function storageError(message){dbFault=true;setText("dbStatus",message+"；請匯出備份");$("dbStatus").style.color="var(--red)";}
+    function txDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||new Error("交易取消"));tx.onerror=()=>reject(tx.error||new Error("資料庫錯誤"));});}
+    function req(r){return new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+    async function initDB(){
+      $("btnConnect").disabled=true;
+      try {
+        const open=indexedDB.open("rotom_focus_learning_v3",2);
+        open.onupgradeneeded=()=>{for(const n of storeNames)if(!open.result.objectStoreNames.contains(n))open.result.createObjectStore(n,{keyPath:"id"});};
+        open.onblocked=()=>storageError("資料庫被其他頁面占用");
+        db=await req(open);
+        db.onversionchange=()=>{db.close();db=null;storageError("資料庫版本變更，請重新開啟頁面");};
+        const tx=db.transaction(storeNames,"readonly"), done=txDone(tx);
+        const all=await Promise.all(storeNames.map(n=>req(tx.objectStore(n).getAll())));
+        await done;
+        all.forEach((a,i)=>a.forEach(x=>records[storeNames[i]].set(x.id,x)));
+        setText("dbStatus","本機 IndexedDB 已啟用");$("dbStatus").style.color="var(--green)";
+      } catch(e){storageError("IndexedDB 無法使用，暫存於記憶體："+e.message);}
+      dbReady=true;$("btnConnect").disabled=false;renderSelectors();renderPage();renderRewardSummary();paintBear($("rewardDemoCanvas"),"happy",true);
+    }
+    function put(n,x,immediate=false){
+      records[n].set(x.id,x);
+      pending.set(n+":"+x.id,{n,id:x.id,value:{...x}});
+      scheduleFlush(immediate?80:1400);
+    }
+    function remove(n,id){
+      records[n].delete(id);pending.set(n+":"+id,{n,id,value:null});scheduleFlush(80);
+    }
+    function scheduleFlush(delay=1400){
+      if(!db||saving||!pending.size)return;
+      if(flushTimer){if(delay>100)return;clearTimeout(flushTimer);}
+      flushTimer=setTimeout(()=>{flushTimer=0;void flush();},delay);
+    }
+    async function flush(){
+      if(!db||saving||!pending.size)return;
+      saving=true;
+      const batch=new Map(pending);pending.clear();
+      try{
+        const tx=db.transaction([...new Set([...batch.values()].map(x=>x.n))],"readwrite"), done=txDone(tx);
+        for(const x of batch.values()) {const st=tx.objectStore(x.n);x.value?st.put(x.value):st.delete(x.id);}
+        await done;dbFault=false;setText("dbStatus","已儲存至本機 · "+new Date().toLocaleTimeString("zh-TW"));$("dbStatus").style.color="var(--green)";
+      } catch(e){for(const [k,v] of batch)if(!pending.has(k))pending.set(k,v);storageError("資料庫寫入失敗："+e.message);}
+      finally{saving=false;if(!dbFault&&pending.size)scheduleFlush(100);}
+    }
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)void flush();});
+    window.addEventListener("pagehide",()=>{void flush();});
+    window.addEventListener("beforeunload",e=>{if(pending.size||saving){e.preventDefault();e.returnValue="";}});
+    function eventFor(rec,type,at,info=""){
+      put("events",{id:uid(),sessionId:rec.id,type,at,info},true);
+    }
+    function markGap(){
+      if(gapOpen||!activeSessionId)return;
+      const r=get("sessions",activeSessionId);
+      if(!r||r.result!=="running" && !["BREAK","REWARD"].includes(r.lastState))return;
+      gapOpen=true;r.partial=true;r.lastObservedAt=r.lastObservedAt||stamp();put("sessions",r,true);
+      eventFor(r,"GAP",stamp(),"這段期間沒有即時事件；仍可從板端恢復累計時間。");
+      setText("captureStatus","連線中斷：保留最後已知紀錄");
+    }
+    function interruptUnmatched(keepId,t){
+      for(const old of list("sessions")){
+        if(old.id!==keepId&&old.result==="running"){
+          old.result="interrupted";old.partial=true;put("sessions",old,true);
+          eventFor(old,"END",t,"目前板端未持有此場次，最後已知時間保留，實際結束時間未知。");
+        }
+      }
+    }
+    function captureTelemetry(d){
+      if(!dbReady)return;
+      if(d.proto!==3){setText("captureStatus","舊版韌體：即時控制可用，V3 紀錄需更新韌體");return;}
+      if(!Number.isFinite(d.session_id)||!Number.isFinite(d.up_ms)||!Number.isFinite(d.boot_id))return;
+      const t=stamp();
+      if(lastCaptureAt && t-lastCaptureAt>2200)markGap();
+      lastCaptureAt=t;
+      const boardKey=`${d.boot_id}:${d.session_id}:${d.session_started_ms}`;
+      if(d.session_id===0||d.session_result==="none"){
+        if(activeSessionId){
+          const prev=get("sessions",activeSessionId);
+          if(prev&&prev.result==="running"){prev.result="interrupted";prev.partial=true;put("sessions",prev,true);eventFor(prev,"END",t,"板端已重啟或不再保留該場次；結束時間未知。");}
+        }
+        interruptUnmatched(null,t);activeSessionId=null;gapOpen=false;lastCaptureKey="";setText("captureStatus","待機：尚未開始學習");return;
+      }
+      let rec=activeSessionId&&get("sessions",activeSessionId);
+      if(!rec||rec.boardKey!==boardKey||num(d.up_ms)<num(rec.boardUp)){
+        if(rec&&rec.result==="running"){
+          rec.result="interrupted";rec.partial=true;put("sessions",rec,true);
+          eventFor(rec,"END",t,"板端已換場或重啟；結束時間未知。");
+        }
+        rec=list("sessions").find(x=>x.boardKey===boardKey && x.result!=="interrupted" && num(d.up_ms)>=num(x.boardUp));
+        // 若第一次連線時仍在休息或已結束，保留累計數據但標示為部分事件歷程。
+        if(!rec){
+          const age=(num(d.up_ms)-num(d.session_started_ms))>>>0;
+          const task=d.session_result==="running"&&age<3000?get("tasks",$("liveTask").value):null;
+          rec={id:uid(),boardKey,boardUp:num(d.up_ms),startedAt:t-age,endedAt:null,taskId:task?.id||"",subjectId:task?.subjectId||"",result:d.session_result,
+            targetMs:num(d.target_sec)*1000,focusMs:0,awayMs:0,visionMs:0,pauseMs:0,breakMs:0,interruptions:0,lastState:"",lastSeq:null,partial:age>3000||d.session_result!=="running",rating:0,note:"",lastObservedAt:t};
+          put("sessions",rec,true);
+          if(rec.partial)eventFor(rec,"RECOVERED",t,"已從板端讀取累計值；連線前的事件時間軸未知。");
+        }else if(t-num(rec.lastObservedAt)>2200 && (rec.result==="running"||["BREAK","REWARD"].includes(rec.lastState))){
+          rec.partial=true;eventFor(rec,"RECONNECT",t,"恢復板端累計值；缺少離線期間事件。");
+        }
+        activeSessionId=rec.id;interruptUnmatched(rec.id,t);gapOpen=false;lastCaptureKey="";lastSavedAt=0;
+      } else if(gapOpen){
+        rec.partial=true;eventFor(rec,"RECONNECT",t,"恢復板端累計值；缺少離線期間事件。");gapOpen=false;
+      }
+      // 保留同一場次的任務歸屬，切換選單不會改寫正在記錄的場次。
+      const prevResult=rec.result;
+      const type=d.mode==="FOCUS"?(d.state==="AWAY"&&!d.vision_fresh?"VISION":d.state):"";
+      const transition=type && type!==rec.lastState;
+      if(rec.lastSeq!==null && d.state_seq>rec.lastSeq+1 && (rec.result==="running"||["BREAK","REWARD"].includes(rec.lastState))){
+        rec.partial=true;eventFor(rec,"GAP",t,"板端狀態序列有跳號，部分事件未接收。");
+      }
+      if(transition && (rec.result==="running"||["REWARD","BREAK","REVIEW"].includes(d.state)||["BREAK","REWARD"].includes(rec.lastState))){
+        let at=rec.startedAt+((num(d.state_since_ms)-num(d.session_started_ms))>>>0);
+        if(type==="VISION"||rec.lastState==="VISION"||at>t+1000||at<rec.startedAt)at=t;
+        eventFor(rec,type,at);
+      }
+      if(type)rec.lastState=type;
+      rec.lastSeq=d.state_seq;rec.boardUp=num(d.up_ms);
+      rec.result=d.session_result;
+      rec.targetMs=num(d.target_sec)*1000;rec.focusMs=num(d.focus_ms);rec.awayMs=num(d.away_ms);
+      rec.visionMs=num(d.vision_ms);rec.pauseMs=num(d.pause_ms);rec.breakMs=num(d.break_ms);rec.interruptions=num(d.interruptions);
+      rec.lastObservedAt=t;
+      if(d.session_result!=="running" && num(d.session_ended_ms)>0){
+        rec.endedAt=rec.startedAt+((num(d.session_ended_ms)-num(d.session_started_ms))>>>0);
+      }
+      const signature=[rec.result,rec.lastState,rec.focusMs,rec.awayMs,rec.visionMs,rec.pauseMs,rec.breakMs,rec.interruptions,rec.partial].join("|");
+      if((signature!==lastCaptureKey && t-lastSavedAt>=2000)||transition||prevResult!==rec.result||lastSavedAt===0){
+        put("sessions",rec,!!transition||prevResult!==rec.result);lastCaptureKey=signature;lastSavedAt=t;queueRender();
+      }
+      if(prevResult==="running"&&rec.result!=="running")eventFor(rec,"END",rec.endedAt||t,resultName[rec.result]||rec.result);
+      if(rec.result==="completed" && rec.targetMs>0 && rec.focusMs>=rec.targetMs) {
+        const earned=awardReward("session:"+rec.boardKey,"session",10,"完成時間目標 · "+taskName(rec.taskId),rec.endedAt||t);
+        if(earned)evaluateGoalRewards(rec);
+      } else if(prevResult==="running"&&rec.result==="ended_early")evaluateGoalRewards(rec);
+      setText("captureStatus",rec.result==="running"?"記錄中 · "+(get("tasks",rec.taskId)?.name||"自由學習"): "最近場次 · "+(resultName[rec.result]||rec.result));
+    }
+    setInterval(()=>{if(lastCaptureAt && stamp()-lastCaptureAt>2200)markGap();},1000);
+    function queueRender(){if(renderTimer||page==="live")return;renderTimer=setTimeout(()=>{renderTimer=0;if(page==="history")renderHistory(false);else if(page==="stats"||page==="goals"||page==="report")renderPage();},1800);}
+    function options(node,items,defaultValue){
+      const prev=node.value;clear(node);
+      for(const item of items){const o=el("option",item.label);o.value=item.value;node.append(o);}
+      node.value=items.some(x=>x.value===prev)?prev:defaultValue;
+    }
+    function subjectName(id){return get("subjects",id)?.name||"未分類";}
+    function taskName(id){return get("tasks",id)?.name||"自由學習";}
+    function renderSelectors(){
+      const subs=list("subjects").filter(x=>!x.archived).sort((a,b)=>a.name.localeCompare(b.name,"zh-TW"));
+      const items=subs.map(x=>({value:x.id,label:x.name}));
+      options($("taskSubject"),[{value:"",label:"未分類"},...items],"");
+      options($("goalSubject"),[{value:"",label:"請選擇科目"},...items],"");
+      options($("historySubject"),[{value:"all",label:"所有科目"},{value:"",label:"未分類"},...list("subjects").map(x=>({value:x.id,label:x.name+(x.archived?"（封存）":"")}))],"all");
+      options($("liveTask"),[{value:"",label:"自由學習（未指定任務）"},...list("tasks").filter(x=>!x.archived&&x.status!=="done").map(x=>({value:x.id,label:x.name+" · "+x.targetMin+" 分鐘"}))],"");
+    }
+    function refreshLiveTask(d){
+      const running=d.session_result==="running" || ["REWARD","BREAK"].includes(d.state);
+      if(running && activeSessionId){const r=get("sessions",activeSessionId);if(r&&Array.from($("liveTask").options).some(x=>x.value===r.taskId))$("liveTask").value=r.taskId;}
+      $("liveTask").disabled=running;
+      $("startTask").disabled=connectionState!=="connected"||d.mode!=="FOCUS"||!["IDLE","REVIEW"].includes(d.state);
+      $("startTask").title=d.mode!=="FOCUS"?"請先切換專注模式":"";
+    }
+    $("startTask").addEventListener("click",()=>{
+      if(!latestData||latestData.mode!=="FOCUS"||!["IDLE","REVIEW"].includes(latestData.state))return;
+      const t=get("tasks",$("liveTask").value);
+      if(t)sendCommand("FOCUS:"+Math.round(t.targetMin*60));
+      sendCommand("START");
+    });
+    function recordRow(parent,title,sub,buttons=[],selected=false){
+      const row=el("div",undefined,"record"+(selected?" selected":"")), main=el("div",undefined,"record-main");
+      main.append(el("strong",title),el("div",sub,"muted"));row.append(main);
+      if(buttons.length){const b=el("div",undefined,"btn-row");b.append(...buttons);row.append(b);}
+      parent.append(row);return row;
+    }
+    function resetSubject(){editSubjectId=null;$("subjectForm").reset();setText("subjectSave","新增科目");$("subjectCancel").hidden=true;}
+    function resetTask(){editTaskId=null;$("taskForm").reset();setText("taskSave","新增任務");$("taskCancel").hidden=true;}
+    $("subjectCancel").onclick=resetSubject;$("taskCancel").onclick=resetTask;
+    $("subjectForm").onsubmit=e=>{
+      e.preventDefault();const name=$("subjectName").value.trim();if(!name)return;
+      if(list("subjects").some(x=>x.name===name&&x.id!==editSubjectId&&!x.archived)){alert("此科目已存在");return;}
+      const old=get("subjects",editSubjectId);put("subjects",{...old,id:editSubjectId||uid(),name,archived:false},true);
+      resetSubject();renderSelectors();renderTasks();
+    };
+    $("taskForm").onsubmit=e=>{
+      e.preventDefault();const name=$("taskName").value.trim(),targetMin=Number($("taskTarget").value);if(!name||targetMin<1||targetMin>120)return;
+      const old=get("tasks",editTaskId);put("tasks",{...old,id:editTaskId||uid(),name,subjectId:$("taskSubject").value,targetMin,status:old?.status||"open",archived:false,createdAt:old?.createdAt||stamp()},true);
+      resetTask();renderSelectors();renderTasks();
+    };
+    function renderTasks(){
+      const a=$("subjectList"),b=$("taskList");clear(a);clear(b);
+      const subjects=list("subjects").filter(x=>!x.archived);
+      if(!subjects.length)empty(a,"尚未新增科目。");
+      subjects.forEach(x=>recordRow(a,x.name,list("tasks").filter(t=>t.subjectId===x.id&&!t.archived).length+" 項任務",[
+        act("編輯",()=>{editSubjectId=x.id;$("subjectName").value=x.name;setText("subjectSave","儲存科目");$("subjectCancel").hidden=false;}),
+        act("封存",()=>{if(confirm("封存此科目？既有任務與歷史紀錄不會刪除。")){put("subjects",{...x,archived:true},true);renderSelectors();renderTasks();}})
+      ]));
+      const tasks=list("tasks").filter(x=>!x.archived).sort((a,b)=>Number(a.status==="done")-Number(b.status==="done")||b.createdAt-a.createdAt);
+      if(!tasks.length)empty(b,"新增第一個學習任務，或直接使用自由學習。");
+      tasks.forEach(x=>{
+        const ss=list("sessions").filter(s=>s.taskId===x.id),total=ss.reduce((n,s)=>n+s.focusMs,0);
+        recordRow(b,x.name,(x.status==="done"?"已完成 · ":"待完成 · ")+subjectName(x.subjectId)+" · 目標 "+x.targetMin+" 分鐘 · 已投入 "+dur(total),[
+          act(x.status==="done"?"重開":"完成",()=>{const done=x.status!=="done";put("tasks",{...x,status:done?"done":"open"},true);if(done&&awardReward("task:"+x.id,"task",20,"完成任務 · "+x.name,stamp()))playLocalReward("wiggle",true);renderSelectors();renderTasks();}),
+          act("編輯",()=>{editTaskId=x.id;$("taskName").value=x.name;$("taskSubject").value=x.subjectId;$("taskTarget").value=x.targetMin;setText("taskSave","儲存任務");$("taskCancel").hidden=false;}),
+          act("選擇",()=>{if(x.status==="done"){alert("請先重開任務");return;}if(latestData?.session_result==="running"||["REWARD","BREAK"].includes(latestData?.state)){alert("請先結束目前的學習場次");return;}showPage("live");$("liveTask").value=x.id;}),
+          act("封存",()=>{if(confirm("封存任務？歷史紀錄仍會保留。")){put("tasks",{...x,archived:true},true);renderSelectors();renderTasks();}})
+        ]);
+      });
+    }
+    function boundary(period,at=stamp()){
+      const d=new Date(at);d.setHours(0,0,0,0);
+      if(period==="week")d.setDate(d.getDate()-(d.getDay()+6)%7);
+      if(period==="month")d.setDate(1);
+      return d.getTime();
+    }
+    function filtered(period="all",subject="all"){
+      return list("sessions").filter(s=>(period==="all"||s.startedAt>=boundary(period))&&(subject==="all"||s.subjectId===subject)).sort((a,b)=>b.startedAt-a.startedAt);
+    }
+    function kpi(parent,label,value){const n=el("div",undefined,"stat");n.append(el("div",label,"stat-label"),el("div",value,"stat-val"));parent.append(n);}
+    function renderHistory(detail=true){
+      const n=$("sessionList");clear(n);const rows=filtered($("historyPeriod").value,$("historySubject").value);
+      if(!rows.length)empty(n,"尚無符合條件的學習紀錄。");
+      rows.slice(0,300).forEach(r=>recordRow(n,taskName(r.taskId),fmtDate(r.startedAt)+" · "+dur(r.focusMs)+" · "+(resultName[r.result]||r.result)+(r.partial?" · 部分歷程":""),[act("查看",()=>{selectedSession=r.id;renderHistory(true);})],selectedSession===r.id));
+      if(rows.length>300)n.append(el("p","畫面僅列出最近 300 筆；匯出包含所有符合資料庫紀錄。","muted"));
+      if(detail)renderSessionDetail();
+    }
+    function renderSessionDetail(){
+      const n=$("sessionDetail"),r=get("sessions",selectedSession);clear(n);
+      if(!r){empty(n,"選擇一筆場次以查看詳細資料。");return;}
+      n.append(el("h3",taskName(r.taskId)),el("p",subjectName(r.subjectId)+" · "+fmtDate(r.startedAt)+" → "+fmtDate(r.endedAt),"muted"));
+      if(r.partial)n.append(el("p","部分時間軸可能缺失；累計值以最後收到的板端資料為準。","muted"));
+      const k=el("div",undefined,"stats-grid");kpi(k,"在席計時",dur(r.focusMs));kpi(k,"離席",dur(r.awayMs));kpi(k,"手動暫停",dur(r.pauseMs));kpi(k,"感知失效",dur(r.visionMs));kpi(k,"休息",dur(r.breakMs));kpi(k,"自動中斷",r.interruptions+" 次");n.append(k);
+      n.append(el("h3","事件時間軸"));const timeline=el("div",undefined,"timeline");
+      const events=list("events").filter(x=>x.sessionId===r.id).sort((a,b)=>a.at-b.at);
+      if(!events.length)empty(timeline,"沒有可用事件。");
+      events.forEach(x=>timeline.append(el("div",new Date(x.at).toLocaleTimeString("zh-TW",{hour12:false})+" · "+(eventName[x.type]||x.type)+(x.info?" — "+x.info:""))));n.append(timeline);
+      const rating=el("select");for(let i=0;i<=5;i++){const o=el("option",i?i+" / 5":"尚未自評");o.value=i;rating.append(o);}rating.value=r.rating||0;
+      const note=el("textarea");note.placeholder="本次學習成果、卡關及改善方向";note.value=r.note||"";
+      n.append(el("h3","學習自評與心得"),rating,note,act("儲存反思",()=>{const latest=get("sessions",r.id);if(latest){put("sessions",{...latest,rating:Number(rating.value),note:note.value.slice(0,3000)},true);alert("反思已更新，將儲存至本機。");}},"primary"));
+    }
+    $("historySubject").onchange=()=>renderHistory();$("historyPeriod").onchange=()=>renderHistory();
+    function summaries(rows){
+      const focus=rows.reduce((n,r)=>n+r.focusMs,0),away=rows.reduce((n,r)=>n+r.awayMs+r.visionMs+r.pauseMs,0);
+      return {focus,away,completed:rows.filter(r=>r.result==="completed").length,interruptions:rows.reduce((n,r)=>n+r.interruptions,0),ratio:focus+away?Math.round(100*focus/(focus+away)):null};
+    }
+    function renderStats(){
+      const p=$("statsPeriod").value, rows=filtered(p),s=summaries(rows), k=$("statsKpis");clear(k);
+      kpi(k,"在席總時間",dur(s.focus));kpi(k,"完成場次",s.completed+" / "+rows.length);kpi(k,"在席比例",s.ratio===null?"—":s.ratio+"%");kpi(k,"自動中斷",s.interruptions+" 次");
+      const bars=$("dailyChart");clear(bars);let days=[],d=new Date(boundary(p)),end=new Date();end.setHours(0,0,0,0);
+      while(d<=end&&days.length<32){days.push({date:localDay(d),label:(d.getMonth()+1)+"/"+d.getDate(),min:0});d.setDate(d.getDate()+1);}
+      rows.forEach(r=>{const x=days.find(x=>x.date===localDay(r.startedAt));if(x)x.min+=r.focusMs/60000;});
+      const max=Math.max(1,...days.map(x=>x.min));
+      days.forEach(x=>{const unit=el("div",undefined,"bar-unit"),bar=el("div",undefined,"bar");bar.style.height=Math.max(2,x.min/max*125)+"px";bar.title=x.date+"："+x.min.toFixed(1)+" 分鐘";unit.append(el("span",Math.round(x.min)),bar,el("span",x.label));bars.append(unit);});
+      const sc=$("subjectChart");clear(sc);const sums=new Map();rows.forEach(r=>sums.set(r.subjectId,(sums.get(r.subjectId)||0)+r.focusMs));
+      if(!sums.size)empty(sc,"尚無學習時間。");
+      [...sums.entries()].sort((a,b)=>b[1]-a[1]).forEach(([id,ms])=>{const n=el("div",undefined,"record-main"),m=el("div",undefined,"meter"),fill=el("i");fill.style.width=(s.focus?100*ms/s.focus:0)+"%";m.append(fill);n.append(el("strong",subjectName(id)+" · "+dur(ms)),m);sc.append(n);});
+      const hm=$("heatmap");clear(hm);hm.append(el("span","時段"));["一","二","三","四","五","六","日"].forEach(x=>hm.append(el("span",x)));
+      const heat=Array.from({length:12},()=>Array(7).fill(0));filtered("week").forEach(r=>{const x=new Date(r.startedAt);heat[Math.floor(x.getHours()/2)][(x.getDay()+6)%7]++;});
+      const peak=Math.max(1,...heat.flat());
+      heat.forEach((line,i)=>{hm.append(el("span",String(i*2).padStart(2,"0")+":00"));line.forEach(v=>{const c=el("span",v||"·","heat-cell");c.style.background=`rgba(34,211,238,${v?0.15+0.65*v/peak:0.04})`;hm.append(c);});});
+    }
+    $("statsPeriod").onchange=renderStats;
+    $("goalForm").onsubmit=e=>{e.preventDefault();const subjectId=$("goalSubject").value,period=$("goalPeriod").value,targetMin=Number($("goalMinutes").value);
+      if(!get("subjects",subjectId)||targetMin<1||targetMin>(period==="day"?1440:10080)){alert("請選擇科目及合理的目標分鐘數");return;}
+      const old=list("goals").find(g=>g.subjectId===subjectId&&g.period===period);put("goals",{id:old?.id||uid(),subjectId,period,targetMin},true);renderGoals();
+    };
+    function renderGoals(){
+      const n=$("goalList");clear(n);if(!list("goals").length)empty(n,"設定第一個每日或每週科目目標。");
+      list("goals").forEach(g=>{
+        const focus=filtered(g.period==="day"?"today":"week",g.subjectId).reduce((a,r)=>a+r.focusMs,0),pct=Math.round(focus/(g.targetMin*60000)*100);
+        const box=recordRow(n,subjectName(g.subjectId)+" · "+(g.period==="day"?"每日":"每週"),dur(focus)+" / "+g.targetMin+" 分鐘 · "+pct+"%",[act("調整",()=>{$("goalSubject").value=g.subjectId;$("goalPeriod").value=g.period;$("goalMinutes").value=g.targetMin;}),act("移除",()=>{if(confirm("移除此目標？")){remove("goals",g.id);renderGoals();}})]);
+        const m=el("div",undefined,"meter"),f=el("i");m.style.width="100%";f.style.width=Math.min(100,pct)+"%";if(pct>=100)f.style.background="var(--green)";m.append(f);box.append(m);
+      });
+    }
+    function reportText(){
+      const date=$("reportDate").value||localDay(stamp()),rows=list("sessions").filter(r=>localDay(r.startedAt)===date),s=summaries(rows);
+      const completedTasks=new Set(rows.filter(r=>get("tasks",r.taskId)?.status==="done").map(r=>r.taskId));
+      const dailyXp=list("rewards").filter(r=>localDay(r.at)===date).reduce((a,r)=>a+r.points,0);
+      const lines=[`Rotom Focus｜${date} 學習報告`,`小熊獎勵：+${dailyXp} XP`,`在席計時：${dur(s.focus)}`,`完成場次：${s.completed}/${rows.length}`,`在席時間比例：${s.ratio===null?"—":s.ratio+"%"}`,`自動中斷：${s.interruptions} 次`,`相關任務目前標記完成：${completedTasks.size} 項`,"","場次明細",...rows.map(r=>`• ${taskName(r.taskId)}（${subjectName(r.subjectId)}）｜${dur(r.focusMs)}｜${resultName[r.result]||r.result}${r.partial?"｜部分歷程":""}${r.rating?"｜自評 "+r.rating+"/5":""}${r.note?"｜"+r.note:""}`),"","行為觀察與建議"];
+      const vision=rows.reduce((n,r)=>n+r.visionMs,0);
+      if(!rows.length)lines.push("尚無當日場次，請開始學習以建立紀錄。");
+      else{
+        if(vision>0)lines.push("有感知失效暫停；先確認攝影機視角與辨識穩定性。");
+        if(s.interruptions>0)lines.push("有自動中斷事件，建議檢視時間軸確認離席或感知異常原因。");
+        const pendingTasks=list("tasks").filter(t=>!t.archived&&t.status!=="done");if(pendingTasks.length)lines.push("待完成任務："+pendingTasks.slice(0,5).map(t=>t.name).join("、")+"。");
+        lines.push("建議以任務成果與自評檢查學習成效，不只追求在席時間。");
+      }
+      lines.push("","說明：資料依場次開始日期歸類。此為規則統計報告，非 Gemma 推論。");return lines.join("\n");
+    }
+    function renderReport(){const n=$("reportBody");clear(n);const pre=el("div",reportText());pre.style.whiteSpace="pre-wrap";pre.style.lineHeight="1.8";pre.style.overflowWrap="anywhere";n.append(pre);}
+    $("reportDate").value=localDay(stamp());$("reportDate").onchange=renderReport;
+    function download(name,data,type){const a=el("a"),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+    $("reportDownload").onclick=()=>download("Rotom_Report_"+$("reportDate").value+".txt",reportText(),"text/plain;charset=utf-8");
+    $("exportJson").onclick=()=>download("Rotom_Backup_"+localDay(stamp())+".json",JSON.stringify({version:4,exportedAt:stamp(),...Object.fromEntries(storeNames.map(n=>[n,list(n)]))},null,2),"application/json");
+    function csv(v){let x=String(v??"");if(/^[=+\-@\t\r]/.test(x))x="'"+x;return '"'+x.replaceAll('"','""')+'"';}
+    $("exportCsv").onclick=()=>{
+      const columns=["場次ID","科目","任務","開始","結束","目標秒","在席秒","離席秒","感知失效秒","手動暫停秒","休息秒","自動中斷","結果","部分歷程","自評","心得"];
+      const rows=list("sessions").map(r=>[r.id,subjectName(r.subjectId),taskName(r.taskId),fmtDate(r.startedAt),fmtDate(r.endedAt),r.targetMs/1000,r.focusMs/1000,r.awayMs/1000,r.visionMs/1000,r.pauseMs/1000,r.breakMs/1000,r.interruptions,resultName[r.result],r.partial?"是":"否",r.rating,r.note]);
+      download("Rotom_Sessions_"+localDay(stamp())+".csv","\uFEFF"+[columns,...rows].map(row=>row.map(csv).join(",")).join("\r\n"),"text/csv;charset=utf-8");
+    };
+    $("restoreBtn").onclick=()=>{if(connectionState!=="idle"){alert("請先中斷 USB 連線再還原。");return;}$("restoreInput").click();};
+    $("restoreInput").onchange=async e=>{
+      const f=e.target.files[0];e.target.value="";if(!f)return;
+      try{
+        if(connectionState!=="idle"||f.size>20*1024*1024)throw Error("需中斷 USB；備份檔限 20 MB");
+        const o=JSON.parse(await f.text());if(![3,4].includes(o.version))throw Error("不是 V3 / V3.1 備份");if(o.version===3&&!o.rewards)o.rewards=[];
+        const valid=(n,x)=>x&&typeof x==="object"&&typeof x.id==="string"&&x.id.length<=200&&(
+          n==="subjects"?typeof x.name==="string":
+          n==="tasks"?typeof x.name==="string"&&typeof x.subjectId==="string"&&Number.isFinite(x.targetMin)&&x.targetMin>=1&&x.targetMin<=120:
+          n==="sessions"?typeof x.boardKey==="string"&&Number.isFinite(x.startedAt)&&typeof x.taskId==="string"&&typeof x.subjectId==="string"&&["running","completed","ended_early","cancelled","interrupted"].includes(x.result)&&["focusMs","awayMs","visionMs","pauseMs","breakMs","targetMs","interruptions"].every(k=>Number.isFinite(x[k])&&x[k]>=0):
+          n==="rewards"?["session","task","day","week"].includes(x.kind)&&x.points===({session:10,task:20,day:30,week:50}[x.kind])&&typeof x.label==="string"&&Number.isFinite(x.at):
+          n==="events"?typeof x.sessionId==="string"&&typeof x.type==="string"&&Number.isFinite(x.at):
+          typeof x.subjectId==="string"&&["day","week"].includes(x.period)&&Number.isFinite(x.targetMin)&&x.targetMin>0);
+        for(const n of storeNames)if(!Array.isArray(o[n])||o[n].length>100000||!o[n].every(x=>valid(n,x)))throw Error("備份欄位不合法："+n);
+        if(!confirm("合併備份？已存在的 ID 將保留，不覆蓋目前紀錄。"))return;
+        for(const n of storeNames)for(const x of o[n])if(!get(n,x.id))put(n,x,true);
+        await flush();renderSelectors();renderPage();renderRewardSummary();alert("備份已合併；請確認本機儲存狀態。");
+      }catch(err){alert("還原失敗："+err.message);}
+    };
+    function renderPage(){
+      if(page==="tasks")renderTasks();else if(page==="history")renderHistory();else if(page==="stats")renderStats();else if(page==="goals")renderGoals();else if(page==="report")renderReport();else if(page==="rewards")renderRewards();
+    }
+    function showPage(p){
+      page=p;document.querySelectorAll(".page").forEach(x=>x.hidden=x.id!=="page-"+p);
+      document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===p));renderPage();
+    }
+    document.querySelectorAll("[data-page]").forEach(x=>x.onclick=()=>showPage(x.dataset.page));
+    // Reward ledger, with deterministic keys so repeated telemetry cannot grant XP twice.
+    let rewardPreviewTimer=0;
+    // Multiple goals reached together share one physical celebration.
+    // Busy focus/celebration: wait until the board is safe instead of dropping the request.
+    function flushBoardReward(){
+      if(connectionState!=="connected"){pendingBoardReward="";return;}
+      if(!pendingBoardReward||!boardRewardAllowed())return;
+      if([...queue,...awaiting].some(x=>x.cmd.startsWith("REWARD:")))return;
+      if(sendCommand(pendingBoardReward==="wiggle"?"REWARD:WIGGLE":"REWARD:DANCE")){
+        pendingBoardReward="";
+        setText("demoStatus","已傳送板端慶祝指令，等待 TFT 動畫");
+      }
+    }
+    function queueBoardReward(style){
+      if(connectionState!=="connected"||!writer||!Number.isFinite(latestData?.reward_seq)){
+        setText("demoStatus","未連接支援獎勵的板端，本次僅網頁動畫");return;
+      }
+      pendingBoardReward=style;
+      setText("demoStatus","等待板端可播放慶祝動畫");
+      flushBoardReward();
+    }
+    function renderRewardSummary(){
+      const xp=list("rewards").reduce((a,r)=>a+r.points,0);
+      setText("rewardLiveXp",xp+" XP");setText("rewardLevel",`Lv.${1+Math.floor(xp/100)} · ${xp} XP`);
+      setText("rewardNext",`距離下一級 ${100-xp%100} XP`);
+      $("rewardMeter").style.width=(xp%100)+"%";
+    }
+    function renderRewards(){
+      renderRewardSummary();const k=$("rewardStats"),n=$("rewardList");clear(k);clear(n);
+      for(const [kind,label] of [["session","完成場次"],["task","完成任務"],["day","每日目標"],["week","每週目標"]])
+        kpi(k,label,list("rewards").filter(x=>x.kind===kind).length+" 次");
+      const rows=list("rewards").sort((a,b)=>b.at-a.at);
+      if(!rows.length)empty(n,"還沒有獎勵紀錄，完成第一個學習目標吧！");
+      rows.slice(0,200).forEach(r=>recordRow(n,r.label,fmtDate(r.at)+" · +"+r.points+" XP"));
+    }
+    function boardRewardAllowed(){
+      const d=latestData;
+      return connectionState==="connected"&&writer&&d&&Number.isFinite(d.reward_seq)&&!d.reward_active&&
+        (d.mode==="PET"||d.mode==="FOCUS"&&["IDLE","BREAK","REVIEW"].includes(d.state));
+    }
+    function playLocalReward(style,sendToBoard=false){
+      const c=$("rewardDemoCanvas");clearTimeout(rewardPreviewTimer);
+      c.classList.remove("reward-dance","reward-wiggle");paintBear(c,style,true);c.classList.add("reward-"+style);
+      setText("demoStatus",style==="wiggle"?"小熊搖屁股！":"小熊正在跳舞！");
+      if(sendToBoard)queueBoardReward(style); 
+      rewardPreviewTimer=setTimeout(()=>{c.classList.remove("reward-dance","reward-wiggle");paintBear(c,"happy",true);if(!pendingBoardReward)setText("demoStatus","小熊為你的努力加油！");},5000);
+    }
+    function awardReward(id,kind,points,label,at){
+      if(get("rewards",id))return false;
+      put("rewards",{id,kind,points,label,at},true);
+      setText("rewardLiveTitle","獲得獎勵 +"+points+" XP");setText("rewardLiveText",label);
+      renderRewardSummary();if(page==="rewards")renderRewards();
+      if(kind==="session")playLocalReward("dance",false);
+      else if(kind==="day"||kind==="week")playLocalReward("wiggle",false);
+      return true;
+    }
+    function evaluateGoalRewards(rec){
+      if(!rec.subjectId)return;
+      const at=rec.startedAt;
+      for(const g of list("goals").filter(g=>g.subjectId===rec.subjectId)){
+        const period=g.period==="day"?"today":"week",start=boundary(period,at);
+        const end=new Date(start);end.setDate(end.getDate()+(g.period==="day"?1:7));
+        const total=list("sessions").filter(r=>r.subjectId===g.subjectId&&r.startedAt>=start&&r.startedAt<+end&&r.result!=="running").reduce((a,r)=>a+r.focusMs,0);
+        if(total>=g.targetMin*60000 && awardReward("goal:"+g.period+":"+g.subjectId+":"+localDay(start),g.period,g.period==="day"?30:50,(g.period==="day"?"達成每日目標 · ":"達成每週目標 · ")+subjectName(g.subjectId),rec.endedAt||stamp()) && rec.result!=="completed")queueBoardReward("wiggle");
+      }
+    }
+    $("previewDance").onclick=()=>playLocalReward("dance",true);
+    $("previewWiggle").onclick=()=>playLocalReward("wiggle",true);
+    let bearKey="";
+    function renderBear(d){
+      const celebrating=!!d.reward_active;
+      $("bearPanel").hidden=d.mode!=="PET"&&!celebrating;
+      $("bearPetButton").hidden=d.mode!=="PET"||celebrating;
+      if(d.mode!=="PET"&&!celebrating)return;
+      const pose=celebrating?(d.reward_style==="wiggle"?"wiggle":"dance"):(d.bear_pose||"sleep"),visible=celebrating||!!d.bear_visible;
+      const names={sleep:"靠近鏡頭，讓小熊醒來",greet:"嗨！小熊在向你揮手",idle:"小熊正在陪伴你",happy:"小熊收到你的摸摸",think:"小熊正在思考",dance:"小熊正在跳舞！",wiggle:"小熊正在搖屁股！"};
+      setText("bearPanelTitle",celebrating?(d.reward_earned?"目標達成！":"小熊慶祝動畫"):"小熊陪伴");
+      setText("bearStatus",names[pose]||pose);setText("bearCount",celebrating?(d.state==="REWARD"?"慶祝完才開始休息 · 已繪製 "+(d.reward_frames||0)+" 幀":"動畫結束後返回原畫面"):`來訪 ${d.bear_visits||0} 次 · 互動 ${d.bear_interactions||0} 次（本次開機）`);
+      const key=pose+visible+String(d.reward_seq||0);if(key===bearKey)return;bearKey=key;
+      const canvas=$("bearPreview");canvas.classList.toggle("reward-dance",celebrating&&pose==="dance");canvas.classList.toggle("reward-wiggle",celebrating&&pose==="wiggle");paintBear(canvas,pose,visible);
+    }
+    function paintBear(canvas,pose,visible){
+      const c=canvas.getContext("2d");c.clearRect(0,0,40,35);
+      const ell=(x,y,rx,ry,color)=>{c.fillStyle=color;for(let j=-ry;j<=ry;j++)for(let i=-rx;i<=rx;i++)if(i*i*ry*ry+j*j*rx*rx<=rx*rx*ry*ry)c.fillRect(x+i,y+j,1,1);};
+      const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
+      const dark="#522c29",fur="#e9aa64",shade="#b97845",cream="#ffe6ba",pink="#ffacb2";
+      if(pose==="wiggle"&&visible){
+        [10,30].forEach(x=>{ell(x,7,5,5,dark);ell(x,7,4,4,fur);});
+        ell(20,14,12,10,dark);ell(20,14,11,9,fur);ell(20,24,12,9,dark);ell(20,24,11,8,shade);
+        [12,28].forEach(x=>{ell(x,30,4,3,dark);ell(x,30,3,2,fur);});
+        ell(20,25,4,4,dark);ell(20,25,3,3,cream);rect(3,9,3,1,"#ffd166");rect(4,8,1,3,"#ffd166");rect(34,6,3,1,"#ffd166");rect(35,5,1,3,"#ffd166");return;
+      }
+      if(pose==="dance")pose="happy";
+      if(!visible){ell(20,21,4,3,shade);ell(15,16,2,2,fur);ell(20,14,2,2,fur);ell(25,16,2,2,fur);return;}
+      ell(20,24,10,9,dark);ell(20,24,9,8,shade);ell(20,25,6,6,cream);
+      [12,28].forEach(x=>{ell(x,29,4,4,dark);ell(x,29,3,3,fur);});
+      ell(9,22,3,5,dark);ell(9,22,2,4,fur);ell(31,pose==="greet"?17:22,3,5,dark);ell(31,pose==="greet"?17:22,2,4,fur);
+      [10,30].forEach(x=>{ell(x,7,5,5,dark);ell(x,7,4,4,fur);ell(x,7,2,2,pink);});
+      ell(20,14,13,11,dark);ell(20,14,12,10,fur);ell(20,19,7,5,cream);
+      [14,26].forEach(x=>{if(pose==="happy"){rect(x-2,13,4,1,dark);rect(x-2,14,1,1,dark);rect(x+1,14,1,1,dark);}else{ell(x,13,2,3,dark);rect(x-1,12,1,1,"#fff");}});
+      rect(9,17,4,2,pink);rect(28,17,4,2,pink);rect(18,17,5,2,dark);rect(20,19,1,1,dark);
+      if(pose==="happy"||pose==="greet")ell(20,21,3,2,dark);else rect(18,21,5,1,dark);
+      if(pose==="happy"){for(const x of [2,33]){rect(x,4,2,2,"#fa7896");rect(x+3,4,2,2,"#fa7896");rect(x,6,5,1,"#fa7896");rect(x+1,7,3,1,"#fa7896");rect(x+2,8,1,1,"#fa7896");}}
+    }
+    void initDB();
+
+  </script>
+</body>
+</html>
