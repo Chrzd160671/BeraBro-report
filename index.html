@@ -862,7 +862,7 @@
             <!-- ==========================================
                  章節 9：個人心得報告
                  ========================================== -->
-            <section id="sec-9" class="scroll-mt-24">
+                        <section id="sec-9" class="scroll-mt-24">
                 <div class="flex items-center gap-3 mb-6">
                     <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-mono font-bold text-sm">09</span>
                     <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">個人心得報告</h2>
@@ -888,6 +888,50 @@
                         <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
                             隨著 Gemma 4 等輕量化多模態模型的快速演進，過去必須依賴昂貴雲端 GPU 的視覺理解能力，如今已能在一般智慧型手機與低功耗感測節點上實現。未來我希望能將此架構延伸應用至視障者輔助導盲、居家長輩跌倒偵測與智慧工廠巡檢等場域，在兼顧隱私安全與低成本的前提下，讓 AI 真正走入日常生活。
                         </p>
+                    </div>
+                </div>
+
+                <!-- 心得照片展示區（3 張並排） -->
+                <div class="mt-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-camera text-indigo-600"></i> 實作紀錄與心得照片
+                        </h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- 心得照片 1 -->
+                        <div class="h-full bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 flex flex-col">
+                            <div class="aspect-[4/3] bg-slate-100 overflow-hidden">
+                                <img src="./photoa3.jpg" alt="心得照片 1" class="w-full h-full object-cover">
+                            </div>
+                            <div class="p-4 flex-1">
+                                <h4 class="font-bold text-slate-900 text-sm mb-1">圖 1：實作過程紀錄</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">請依實際照片修改說明文字。</p>
+                            </div>
+                        </div>
+
+                        <!-- 心得照片 2 -->
+                        <div class="h-full bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 flex flex-col">
+                            <div class="aspect-[4/3] bg-slate-100 overflow-hidden">
+                                <img src="./photoa4.jpg" alt="心得照片 2" class="w-full h-full object-cover">
+                            </div>
+                            <div class="p-4 flex-1">
+                                <h4 class="font-bold text-slate-900 text-sm mb-1">圖 2：除錯與測試花絮</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">請依實際照片修改說明文字。</p>
+                            </div>
+                        </div>
+
+                        <!-- 心得照片 3 -->
+                        <div class="h-full bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 flex flex-col">
+                            <div class="aspect-[4/3] bg-slate-100 overflow-hidden">
+                                <img src="./photoa5.jpg" alt="心得照片 3" class="w-full h-full object-cover">
+                            </div>
+                            <div class="p-4 flex-1">
+                                <h4 class="font-bold text-slate-900 text-sm mb-1">圖 3：團隊合作與成果合影</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">請依實際照片修改說明文字。</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -919,6 +963,7 @@
             const toastBox = document.getElementById('toast-box');
             const toastMsg = document.getElementById('toast-message');
             const toastIcon = document.getElementById('toast-icon');
+            if (!toastBox || !toastMsg || !toastIcon) return;
 
             toastMsg.textContent = message;
             if (type === 'error') {
@@ -945,17 +990,19 @@
         const closeSidebarBtn = document.getElementById('close-sidebar-btn');
 
         function openSidebar() {
+            if (!sidebar || !overlay) return;
             sidebar.classList.remove('-translate-x-full');
             overlay.classList.remove('hidden');
         }
         function closeSidebar() {
+            if (!sidebar || !overlay) return;
             sidebar.classList.add('-translate-x-full');
             overlay.classList.add('hidden');
         }
 
-        mobileMenuBtn.addEventListener('click', openSidebar);
-        closeSidebarBtn.addEventListener('click', closeSidebar);
-        overlay.addEventListener('click', closeSidebar);
+        if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openSidebar);
+        if (closeSidebarBtn) closeSidebarBtn.addEventListener('click', closeSidebar);
+        if (overlay) overlay.addEventListener('click', closeSidebar);
 
         // 點擊側邊欄連結時在手機版自動關閉選單
         document.querySelectorAll('#sidebar-nav a').forEach(link => {
@@ -993,117 +1040,7 @@
         }, observerOptions);
 
         sections.forEach(sec => sectionObserver.observe(sec));
-
-        // ==========================================
-        // 4. 成果展示：本機影片與 YouTube 切換控制
-        // ==========================================
-        function switchVideoTab(mode) {
-            const tabLocalBtn = document.getElementById('tab-local-btn');
-            const tabYoutubeBtn = document.getElementById('tab-youtube-btn');
-            const panelLocal = document.getElementById('panel-local');
-            const panelYoutube = document.getElementById('panel-youtube');
-            const localUploadControls = document.getElementById('local-upload-controls');
-
-            if (mode === 'local') {
-                tabLocalBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition';
-                tabYoutubeBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
-                panelLocal.classList.remove('hidden');
-                panelYoutube.classList.add('hidden');
-                localUploadControls.classList.remove('hidden');
-            } else {
-                tabYoutubeBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition';
-                tabLocalBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
-                panelYoutube.classList.remove('hidden');
-                panelLocal.classList.add('hidden');
-                localUploadControls.classList.add('hidden');
-            }
-        }
-
-        // 本機影片檔案選取與立即播放
-        let currentVideoUrl = null;
-        const localVideoInput = document.getElementById('local-video-input');
-        const videoPlayer = document.getElementById('demo-video-player');
-        const videoPlaceholder = document.getElementById('video-placeholder');
-        const localVideoStatus = document.getElementById('local-video-status');
-        const localVideoName = document.getElementById('local-video-name');
-
-        localVideoInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            if (!file.type.startsWith('video/')) {
-                showToast('請選擇有效的影片檔案 (.mp4 / .webm)', 'error');
-                return;
-            }
-
-            // 釋放前一個 ObjectURL 避免記憶體洩漏
-            if (currentVideoUrl) {
-                URL.revokeObjectURL(currentVideoUrl);
-            }
-
-            currentVideoUrl = URL.createObjectURL(file);
-            videoPlayer.src = currentVideoUrl;
-            videoPlayer.classList.remove('hidden');
-            videoPlaceholder.classList.add('hidden');
-            localVideoName.textContent = file.name;
-            localVideoStatus.classList.remove('hidden');
-
-            videoPlayer.play().catch(() => {
-                // 若瀏覽器阻擋自動播放則保持待機讓使用者點擊播放
-            });
-            showToast(`已成功載入影片：${file.name}`, 'success');
-        });
-
-        // YouTube 網址解析與嵌入轉換
-        function extractYouTubeId(url) {
-            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
-            const match = url.match(regExp);
-            return (match && match[1]) ? match[1] : null;
-        }
-
-        function loadYouTubeVideo() {
-            const urlInput = document.getElementById('youtube-url-input').value.trim();
-            const iframe = document.getElementById('youtube-iframe');
-            const placeholder = document.getElementById('youtube-placeholder');
-
-            if (!urlInput) {
-                showToast('請先輸入 YouTube 影片連結', 'error');
-                return;
-            }
-
-            const videoId = extractYouTubeId(urlInput);
-            if (!videoId) {
-                showToast('無法辨識 YouTube 連結格式，請確認網址是否正確', 'error');
-                return;
-            }
-
-            iframe.src = `https://www.youtube.com/embed/${videoId}?rel=0`;
-            iframe.classList.remove('hidden');
-            placeholder.classList.add('hidden');
-            showToast('已成功載入 YouTube 嵌入式播放器', 'success');
-        }
-
-        // 支援在 YouTube 輸入框按 Enter 直接載入
-        document.getElementById('youtube-url-input').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                loadYouTubeVideo();
-            }
-        });
-
-        // ==========================================
-        // 5. 系統實作截圖預覽替換功能
-        // ==========================================
-        function previewGalleryImage(event, imgId) {
-            const file = event.target.files[0];
-            if (!file) return;
-            if (!file.type.startsWith('image/')) {
-                showToast('請選擇圖片檔案', 'error');
-                return;
-            }
-            const imgEl = document.getElementById(imgId);
-            imgEl.src = URL.createObjectURL(file);
-            showToast('已更新截圖預覽', 'success');
-        }
     </script>
+
 </body>
 </html>
