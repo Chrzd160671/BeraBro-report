@@ -859,37 +859,82 @@
             </section>
 
 
-            <!-- ==========================================
-                 章節 9：個人心得報告
+                        <!-- ==========================================
+                 章節 9：個人心得報告（三人份）
                  ========================================== -->
-                        <section id="sec-9" class="scroll-mt-24">
+            <section id="sec-9" class="scroll-mt-24">
                 <div class="flex items-center gap-3 mb-6">
                     <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-mono font-bold text-sm">09</span>
                     <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">個人心得報告</h2>
                 </div>
 
-                <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-slate-200 space-y-6">
-                    <div class="border-l-4 border-indigo-500 pl-5">
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">一、技術實作與跨平台整合收穫</h3>
-                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-                            透過這次專題，我深入體會了「嵌入式硬體」與「行動端邊緣 AI」結合的完整開發流程。從一開始在 AMB82-mini 上調整攝影機參數、處理 Wi-Fi 封包傳輸，到後來在 Android 端成功載入 Gemma 4 多模態模型，每一個環節都考驗著對系統資源（記憶體、頻寬、算力）的精準掌控。能夠親眼看到自己串接的系統在完全斷網的環境下流暢回答視覺問題，帶來了極大的成就感。
-                        </p>
+                <!-- 三人份心得卡片 -->
+                <div class="space-y-6">
+                    <!-- 何宗育心得 -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 border-l-4 border-l-indigo-500">
+                        <div class="flex items-center justify-between flex-wrap gap-3 pb-4 mb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+                                    <i class="fa-solid fa-user-graduate"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-900">何宗育</h3>
+                                    <p class="text-xs text-slate-500 font-mono">01353102｜電機工程學系 三年B班</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-100">組長</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
+                            做這個小專題最真實的感受，其實不是「做出多酷的黑科技」，而是每天都在跟硬體邊界拔河。AMB82-Mini 這塊板子的效能本來就有限，又要跑雙路影像、又要做偵測、又要顧螢幕跟音效，稍微塞多一點東西就會卡、會掉幀。但回頭看，真正難的從來不是在頂規機器上堆功能，而是在這種受限的算力跟記憶體裡，怎麼把有限的資源切乾淨，做出一個穩定、能用的產品，這才是整件事最有意義的地方。
+
+我們也知道這不是什麼前無古人的創新，專注計時、陪伴互動、警戒提醒這些概念大家都不陌生。但我們沒有停在「能跑就好」，而是想辦法把使用體驗再往前推一步：一邊接出能在網頁上操控、看狀態跟偵測框的視窗，把原本散落在序列埠跟螢幕裡的資訊收攏；另一邊也讓鏡頭能直接透過熱點跟 RTSP 在手機上看畫面，少掉一層又一層的轉接麻煩。對我來說，這份成果的價值就在於把不完美的硬體條件，磨成一套真的用得上的工具。</p>
                     </div>
 
-                    <div class="border-l-4 border-amber-500 pl-5">
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">二、遭遇挑戰與除錯過程反思</h3>
-                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-                            開發過程中最棘手的是串流延遲與手機記憶體管理問題。起初為了追求畫質而直接傳輸高解析度影像，卻導致延遲飆升與推論卡頓。這次經驗讓我深刻理解到，在 Edge AI 系統設計中，「平衡」比單純追求最高規格更重要——適當的影像降採樣、INT4 模型量化以及良好的執行緒排程，才是讓系統真正具備實用價值的關鍵。
-                        </p>
+                    <!-- 姚奇呈心得 -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 border-l-4 border-l-amber-500">
+                        <div class="flex items-center justify-between flex-wrap gap-3 pb-4 mb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+                                    <i class="fa-solid fa-user-graduate"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-900">姚奇呈</h3>
+                                    <p class="text-xs text-slate-500 font-mono">01353111｜電機工程學系 三年B班</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">組員</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
+                            做這個小專題最真實的感受，其實不是「做出多酷的黑科技」，而是每天都在跟硬體邊界拔河。AMB82-Mini 這塊板子的效能本來就有限，又要跑雙路影像、又要做偵測、又要顧螢幕跟音效，稍微塞多一點東西就會卡、會掉幀。但回頭看，真正難的從來不是在頂規機器上堆功能，而是在這種受限的算力跟記憶體裡，怎麼把有限的資源切乾淨，做出一個穩定、能用的產品，這才是整件事最有意義的地方。
+
+我們也知道這不是什麼前無古人的創新，專注計時、陪伴互動、警戒提醒這些概念大家都不陌生。但我們沒有停在「能跑就好」，而是想辦法把使用體驗再往前推一步：一邊接出能在網頁上操控、看狀態跟偵測框的視窗，把原本散落在序列埠跟螢幕裡的資訊收攏；另一邊也讓鏡頭能直接透過熱點跟 RTSP 在手機上看畫面，少掉一層又一層的轉接麻煩。對我來說，這份成果的價值就在於把不完美的硬體條件，磨成一套真的用得上的工具。</p>
                     </div>
 
-                    <div class="border-l-4 border-emerald-500 pl-5">
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">三、對 Edge AI 與 Gemma 4 應用的未來展望</h3>
-                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-                            隨著 Gemma 4 等輕量化多模態模型的快速演進，過去必須依賴昂貴雲端 GPU 的視覺理解能力，如今已能在一般智慧型手機與低功耗感測節點上實現。未來我希望能將此架構延伸應用至視障者輔助導盲、居家長輩跌倒偵測與智慧工廠巡檢等場域，在兼顧隱私安全與低成本的前提下，讓 AI 真正走入日常生活。
+                    <!-- 徐宏均心得 -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 border-l-4 border-l-emerald-500">
+                        <div class="flex items-center justify-between flex-wrap gap-3 pb-4 mb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+                                    <i class="fa-solid fa-user-graduate"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-900">徐宏均</h3>
+                                    <p class="text-xs text-slate-500 font-mono">01353141｜電機工程學系 三年B班</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">組員</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
+                            在這次「人工智慧與物聯網裝置設計」的實作專題中，我們開發了一套結合陪伴、專注與警戒三種模式的智慧桌面機器人。系統分別運用眼球與人臉偵測進行互動及警示，並在專注模式中加入自訂時間、經驗值與小熊慶祝動畫回饋，把原本分開測試的感測、顯示與計時模組，真正整合成能陪伴日常學習的桌面裝置。
+
+實作過程中讓我體會最深的，是軟硬體整合與穩定度調整遠比想像中複雜。起初在偵測判定上，環境光線與鏡頭視角常造成誤判或短暫失聯，必須反覆校正有效區域與門檻值，並加上影像逾時與狀態暫停機制，才能避免計時邏輯錯亂。此外，串接網頁控制台與開發板的序列通訊時，也遇到指令延遲、狀態未同步與資料漏失；透過檢查封包格式、加入確認回覆與重整連線流程，操作才逐漸穩定。
+
+這次專題也讓我補強了前端網頁建置與版本控制的實務經驗。從排解版面跑版、檔名錯誤與部署快取，到完成影片嵌入與控制台整合，每個小細節都需要耐心驗證。未來我希望能繼續優化辨識準確度與學習數據分析功能，甚至進一步結合輕量化語言模型，讓機器人具備更靈活且貼近個人需求的互動體驗。
+
                         </p>
                     </div>
                 </div>
+
 
                                 <!-- 心得照片展示區（4 張 2×2 排列） -->
                 <div class="mt-8">
